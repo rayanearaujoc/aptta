@@ -7,7 +7,7 @@
 :root{
   color-scheme:light;
   /* tokens Aptta */
-  --canvas:#ECF1EE; --surface:#FFFFFF; --surface-sunken:#F1F2EF;
+  --canvas:#F4F5F3; --surface:#FFFFFF; --surface-sunken:#F2F3F1;
   --line-a:#E5E7E3; --line-strong:#C7CCC8;
   --ink:#181B19; --ink-secondary:#4D534F; --ink-muted:#6B726E; --ink-faint:#9AA19D;
   --g50:#EBF5F0; --g100:#D3EBE0; --g500:#1D9E75; --g700:#0F6E56;
@@ -284,3 +284,80 @@ textarea.comment-input:focus,textarea.plan-input:focus,textarea.obs-input:focus,
 .sheet-panel select,.plan-select{-webkit-appearance:none;appearance:none;padding-left:12px !important;padding-right:36px !important;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B726E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>") !important;
   background-repeat:no-repeat !important;background-position:right 12px center !important;background-size:16px 16px !important}
+
+/* ---------- Sistema visual v2: Plus Jakarta Sans na interface ----------
+   O relatório (#report-root e .rep) continua com Open Sans e Playfair. */
+:root{--sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+body,button,input,textarea,select{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif !important}
+.header-client,.review-title,.sheet-title,.modal-title,.start-card h2,.name-head h3,.category-header,.report-sig-card-title,.finalized-title,.t-grade b,#report-root .report-topbar-title{font-family:"Plus Jakarta Sans",system-ui,sans-serif !important;font-weight:700 !important;letter-spacing:-.01em}
+#report-root,#report-root button,.rep,.rep button{font-family:'Open Sans',sans-serif !important}
+
+/* ===== Apontamento: sem contorno verde ao clicar ===== */
+.composer-card:focus-within{box-shadow:0 0 0 1px var(--line-strong),var(--shadow-soft) !important}
+.composer-card textarea:focus,.composer-card textarea:focus-visible{outline:none !important;box-shadow:none !important;border:0 !important}
+
+/* ===== Plano de ação do tópico ===== */
+.plan-block{margin-top:16px;background:#fff;border-radius:14px;box-shadow:var(--shadow-soft);padding:16px}
+.pb-head{display:flex;align-items:center;gap:12px}
+.pb-ic{width:38px;height:38px;border-radius:10px;background:var(--surface-sunken,#F2F3F1);color:var(--g700);display:grid;place-items:center;flex:0 0 auto}
+.pb-txt{flex:1;min-width:0}
+.pb-txt b{display:block;font-size:14px;font-weight:700;color:var(--ink)}
+.pb-txt small{display:block;font-size:12.5px;line-height:18px;color:var(--ink-muted);margin-top:1px}
+.pb-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:#fff;font:600 12.5px var(--sans);color:var(--ink);cursor:pointer;flex:0 0 auto;white-space:nowrap}
+.pb-btn.primary{background:var(--g500);border-color:var(--g500);color:#fff}
+.pb-btn:disabled{background:var(--surface-sunken,#F2F3F1);border-color:transparent;color:var(--ink-faint);cursor:not-allowed}
+.pb-spin{flex:0 0 auto}
+.pb-sum{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;gap:10px}
+.pb-sum div{display:grid;grid-template-columns:110px 1fr;gap:12px}
+.pb-sum dt{font-size:12px;color:var(--ink-muted)}
+.pb-sum dd{margin:0;font-size:13px;line-height:19px;color:var(--ink)}
+@media (max-width:640px){
+  .pb-head{flex-wrap:wrap}
+  .pb-btn{width:100%;justify-content:center;height:44px;margin-top:4px}
+  .pb-sum div{grid-template-columns:1fr;gap:2px}
+}
+
+/* ===== Tópico no computador: títulos com mais presença ===== */
+@media (min-width:1024px){
+  .t-title{font-size:26px !important;line-height:32px !important}
+  .ap-head h2{font-size:18px !important}
+  .t-cols{gap:28px}
+}
+@media (max-width:640px){
+  .plan-block.done .pb-head{flex-wrap:nowrap}
+  .plan-block.done .pb-btn{width:auto;height:36px;margin:0}
+  .pb-btn:not(.primary){width:auto}
+}
+
+/* ===== Plano de ação: botão no topo dos apontamentos, verde escuro ===== */
+.ap-head{align-items:center}
+.gen-btn{background:var(--g700) !important;color:#fff !important;height:36px;padding:0 16px !important;border-radius:999px !important;font-size:12.5px !important;font-weight:600 !important;display:inline-flex !important;align-items:center;gap:6px}
+.gen-btn svg{width:15px;height:15px}
+.gen-btn:hover:not(:disabled){background:#0C5F4A !important}
+.gen-btn:disabled{background:#E4E7E3 !important;color:#9AA19D !important;cursor:not-allowed}
+.gen-btn .spin{border-color:rgba(255,255,255,.35) !important;border-top-color:#fff !important}
+@media (max-width:640px){ .gen-btn{height:38px} }
+
+/* resumo do plano: ícone centralizado, título em Playfair */
+.plan-summary{align-items:flex-start !important;background:#fff !important;box-shadow:var(--shadow-soft) !important;padding:14px !important;gap:12px !important}
+.plan-summary-icon{width:36px !important;height:36px !important;display:grid !important;place-items:center !important;background:var(--g50) !important;color:var(--g700) !important;border-radius:10px !important}
+.plan-summary-icon svg{display:block;margin:0}
+.plan-summary-title{font-family:"Playfair Display",Georgia,serif !important;font-size:15px !important;font-weight:700 !important;color:var(--ink) !important;margin:0 0 2px !important}
+.plan-summary-desc{font-size:13px !important;line-height:19px !important;color:var(--ink) !important}
+.plan-summary-meta{font-size:12px;color:var(--ink-muted);margin:4px 0 0}
+.plan-edit-link{align-self:center}
+
+/* folha do plano: ícone centralizado e título em Playfair */
+.sheet-icon-box{display:grid !important;place-items:center !important;width:40px !important;height:40px !important;flex:0 0 auto}
+.sheet-icon-box svg{display:block;width:22px;height:22px;margin:0}
+
+/* ===== Títulos em Playfair na visita e no checklist (nome do cliente, tópico, folhas) ===== */
+.header-client,.review-title,.sheet-title,.modal-title,.start-card h2,.name-head h3,.category-header,.report-sig-card-title,.finalized-title,.t-grade b,#report-root .report-topbar-title,.t-title,.ap-head h2{font-family:"Playfair Display",Georgia,serif !important;font-weight:700 !important;letter-spacing:0 !important}
+.header-client{font-size:18px !important}
+@media (min-width:1024px){ .t-title{font-size:22px !important;line-height:28px !important} .ap-head h2{font-size:17px !important} }
+.plan-summary-desc{font-style:normal !important;white-space:normal !important;overflow:hidden !important;text-overflow:clip !important;display:-webkit-box !important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* plano de ação anterior (checklist): status embaixo do texto, sem apertar */
+.prevplan-row{align-items:flex-start !important}
+.prevplan-text .pp-pill{display:inline-flex;margin-top:8px}
+.prevplan-title{white-space:nowrap}
+.prevplan-chev{align-self:center}

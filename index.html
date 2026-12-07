@@ -17,7 +17,7 @@
 <title>Aptta — Consultoria Alimentar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Open+Sans:wght@400;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/app.css" />
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 </head>
@@ -53,14 +53,23 @@
         <button class="nav-item" data-page="cfg" title="Configurações"><i data-lucide="settings"></i><span class="label">Configurações</span></button>
       </div>
     </nav>
+    <div class="side-bottom">
+      <a class="nav-item nav-exit" href="login.html" title="Sair"><i data-lucide="log-out"></i><span class="label">Sair</span></a>
+    </div>
   </aside>
 
   <!-- ============ MAIN ============ -->
   <div class="main">
     <header class="topbar">
       <button class="menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+      <button class="top-back" id="topBack" type="button"><i data-lucide="arrow-left"></i>Voltar</button>
       <h1 class="page-title" id="pageTitle">Início</h1>
-      <label class="top-search"><input type="text" placeholder="Buscar cliente, visita..." /><i data-lucide="search"></i></label>
+      <div class="top-search" role="search">
+        <i data-lucide="search"></i>
+        <input type="text" id="gsInput" placeholder="Buscar cliente, visita, plano..." autocomplete="off" aria-label="Buscar na aplicação" aria-controls="gsPanel" aria-expanded="false" />
+        <kbd class="gs-kbd" aria-hidden="true">/</kbd>
+        <div class="gs-panel" id="gsPanel" role="listbox"></div>
+      </div>
       <div class="top-right">
         <button class="top-icon" aria-label="Notificações"><i data-lucide="bell"></i><span class="count">4</span></button>
         <button class="top-icon" aria-label="Calendário" data-page="calendario"><i data-lucide="calendar-days"></i><span class="count">2</span></button>
@@ -71,7 +80,7 @@
             <button><i data-lucide="user"></i>Meu perfil</button>
             <button data-page="cfg"><i data-lucide="settings"></i>Configurações</button>
             <div class="sep"></div>
-            <button class="danger"><i data-lucide="log-out"></i>Sair</button>
+            <a class="danger" href="login.html"><i data-lucide="log-out"></i>Sair</a>
           </div>
         </div>
       </div>
@@ -80,7 +89,7 @@
     <main id="content"></main>
 
     <footer class="app-foot">
-      <span>© 2026 Aptta · Consultoria em segurança alimentar</span>
+      <span>© 2026 Aptta</span>
       <nav aria-label="Links do rodapé">
         <a href="#" onclick="return false">Ajuda</a>
         <a href="#" onclick="return false">Termos de uso</a>
@@ -97,11 +106,19 @@
       <div><b>Assistente Aptta</b><small>Online</small></div>
       <button class="x" id="chatClose" aria-label="Fechar"><i data-lucide="x"></i></button>
     </div>
-    <div class="chat-body">
+    <div class="chat-body" id="chatBody">
       <div class="msg">Oi, Ana Paula! Posso preencher um checklist, montar o relatório de uma visita ou te dar um resumo da carteira.</div>
       <div class="chips"><button>Preencher checklist</button><button>Resumo do dia</button><button>Planos vencidos</button></div>
     </div>
-    <div class="chat-foot"><input type="text" placeholder="Escreva sua mensagem..." /><button class="send" aria-label="Enviar"><i data-lucide="send-horizontal"></i></button></div>
+    <div class="chat-foot" id="chatFoot">
+      <input type="text" placeholder="Escreva sua mensagem..." />
+      <button class="send" id="chatMic" aria-label="Falar"><i data-lucide="mic"></i></button>
+      <div class="listening" aria-live="polite">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="heard" id="chatHeard">Ouvindo...</span>
+        <button class="stop" id="chatStop" aria-label="Parar"><i data-lucide="square"></i></button>
+      </div>
+    </div>
   </div>
   <button class="fab-new" id="pageFab" type="button"></button>
   <button class="fab" id="fab" aria-label="Abrir assistente">
@@ -114,6 +131,10 @@
 <script src="js/charts.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/modelos.js"></script>
+<script src="js/relatorio.js"></script>
 <script src="js/perfil.js"></script>
+<script src="js/avisos.js"></script>
+<script src="js/assistente.js"></script>
+<script src="js/busca.js"></script>
 </body>
 </html>

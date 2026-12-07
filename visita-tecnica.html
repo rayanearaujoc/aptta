@@ -18,7 +18,7 @@
 <title>Visita técnica — Tópicos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Open+Sans:wght@400;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --green-900:#0F6E56; --green-700:#1D9E75; --green-600:#1D9E75; --green-100:#e3f2ec; --green-50:#f5f5f5; --green-soft:#EAF2EF;
@@ -407,7 +407,8 @@
   @media (prefers-reduced-motion:reduce){*{animation:none!important;}}
 </style>
 <link rel="stylesheet" href="css/fluxo.css">
-<script src="js/relatorio-tema.js"></script>
+<script src="js/relatorio.js"></script>
+<script src="js/fluxo-relatorio.js"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -456,6 +457,9 @@ const ICON = {
 /* ---------- como a visita começou (vem do index.html) ----------
    index.html grava em localStorage 'visitaTecnicaInicio':
    { mode:'anterior'|'zero', client:'Padaria Central', previous:{ date, topics:[{name, grade, items:[{text,photos}], plan}] } } */
+/* para onde o Voltar leva (vem na URL: ?voltar=...) */
+const BACK_URL = (() => { const v = new URLSearchParams(location.search).get('voltar'); return 'index.html' + (v ? '#' + encodeURIComponent(v) : ''); })();
+const BACK_LABEL = (() => { const v = new URLSearchParams(location.search).get('voltar') || ''; return v.startsWith('visita/') ? 'Voltar para a visita' : v.startsWith('cliente/') ? 'Voltar para o cliente' : 'Voltar ao início'; })();
 const START = (()=>{ try{ return JSON.parse(localStorage.getItem('visitaTecnicaInicio')) || null; }catch(e){ return null; } })();
 const CLIENT_NAME = (START && START.client) || 'Padaria Central';
 const PREV = START && START.mode === 'anterior' && START.previous ? START.previous : null;
@@ -525,7 +529,7 @@ function listScreen(){
         <button class="back" data-action="exit">${ICON.arrowLeft(15)} Voltar</button>
         <span class="status"><span class="dot"></span>Online</span>
       </div>
-      <p class="header-meta">Visita técnica</p><p class="header-client">${escapeHtml(CLIENT_NAME)}</p>
+      <p class="header-meta">Visita técnica</p><p class="header-client">${escapeHtml(CLIENT_NAME)}</p>${EDITING ? `<p class="edit-flag">Editando a visita de ${EDITING.data}</p>` : ''}
     </div>`;
   let body;
   if (!S.topics.length){
@@ -631,17 +635,38 @@ function prevBlock(t){
   return `<div class="prev-card">${head}<div class="prev-body">${gradeLine}${items}${plan}</div></div>`;
 }
 
-/* plano de ação: botão "Gerar plano" ao lado de "Apontamentos"; depois de criado, vira um resumo com Editar */
+/* plano de ação do tópico (HU_F4.6): um por tópico, sugerido pela IA a partir de todos os
+   apontamentos do tópico. Fica num bloco próprio, logo abaixo dos apontamentos. */
+function planBlock(t){
+  const n = t.items.filter(i => i.text && i.text.trim()).length;
+  const head = (sub, action) => `<div class="pb-head"><span class="pb-ic">${ICON.planIcon(18)}</span>
+    <span class="pb-txt"><b>Plano de ação</b><small>${sub}</small></span>${action || ''}</div>`;
+  if (t.planState === 'generating')
+    return `<div class="plan-block">${head('Gerando a sugestão a partir dos apontamentos...', '<span class="spin pb-spin"></span>')}</div>`;
+  if (t.planState === 'editing' && t.plan)
+    return `<div class="plan-block">${head('Sugestão da IA pronta. Revise e confirme para salvar.', `<button class="pb-btn primary" data-action="open-plan-sheet" data-topic="${t.id}">Revisar plano</button>`)}</div>`;
+  if (t.planState === 'confirmed' && t.plan)
+    return `<div class="plan-block done">${head('Criado para este tópico', `<button class="pb-btn" data-action="open-plan-sheet" data-topic="${t.id}">${ICON.pencil(14)} Editar</button>`)}
+      <dl class="pb-sum">
+        <div><dt>O que corrigir</dt><dd>${escapeHtml(t.plan.whatToFix)}</dd></div>
+        <div><dt>Responsável</dt><dd>${escapeHtml(responsibleLabel(t.plan.responsible) || '–')}</dd></div>
+        <div><dt>Prazo</dt><dd>${escapeHtml(t.plan.startDate || '–')} a ${escapeHtml(t.plan.endDate || '–')}</dd></div>
+      </dl></div>`;
+  return `<div class="plan-block">${head(n ? `A IA sugere o plano a partir ${n === 1 ? 'do apontamento' : 'dos ' + n + ' apontamentos'} deste tópico.` : 'Registre um apontamento para gerar o plano deste tópico.',
+    `<button class="pb-btn primary" data-action="generate-plan" ${n ? '' : 'disabled'}>Gerar plano</button>`)}</div>`;
+}
+/* (mantidos por compatibilidade, não usados na tela do tópico) */
 function planHeadBtn(t){
   if (t.planState === 'generating') return `<button class="gen-btn" disabled><span class="spin"></span> Gerando...</button>`;
   if (t.planState === 'confirmed' && t.plan) return '';
-  if (t.planState === 'editing' && t.plan) return `<button class="gen-btn" data-action="open-plan-sheet" data-topic="${t.id}">${ICON.sparkles(14)} Revisar plano</button>`;
-  return `<button class="gen-btn" data-action="generate-plan" ${hasTextItem(t) ? '' : 'disabled'} title="${hasTextItem(t)?'':'Disponível após um apontamento com texto'}">${ICON.sparkles(14)} Gerar plano</button>`;
+  if (t.planState === 'editing' && t.plan) return `<button class="gen-btn" data-action="open-plan-sheet" data-topic="${t.id}">${ICON.planIcon(15)} Revisar plano</button>`;
+  return `<button class="gen-btn" data-action="generate-plan" ${hasTextItem(t) ? '' : 'disabled'} title="${hasTextItem(t)?'':'Disponível após um apontamento com texto'}">${ICON.planIcon(15)} Gerar plano</button>`;
 }
 function planSlot(t){
   if (t.planState === 'confirmed' && t.plan) return `<div class="plan-slot"><div class="plan-summary">
       <div class="plan-summary-icon">${ICON.planIcon(18)}</div>
-      <div class="plan-summary-text"><p class="plan-summary-title">Plano de ação criado</p><p class="plan-summary-desc">${escapeHtml(t.plan.whatToFix)}</p></div>
+      <div class="plan-summary-text"><p class="plan-summary-title">Plano de ação</p><p class="plan-summary-desc">${escapeHtml(t.plan.whatToFix)}</p>
+        <p class="plan-summary-meta">${escapeHtml(responsibleLabel(t.plan.responsible))} – até ${escapeHtml(t.plan.endDate || '–')}</p></div>
       <button class="plan-edit-link" data-action="open-plan-sheet" data-topic="${t.id}">Editar</button></div></div>`;
   return '';
 }
@@ -738,7 +763,7 @@ function overlaysHtml(){
     h += `<div class="sheet-overlay" data-action="finish-bg"><div class="finish-sheet" role="dialog" aria-label="Finalizar tópico">
       <div class="finish-handle"></div>
       <h3>Finalizar tópico</h3>
-      <p class="finish-sub">${escapeHtml(ft.name)} · ${pl(n,'apontamento','apontamentos')}</p>
+      <p class="finish-sub">${escapeHtml(ft.name)} – ${pl(n,'apontamento','apontamentos')}</p>
       <div class="finish-label"><b>Nota geral</b><span>De 0 a 10</span></div>
       <div class="grade-grid" role="group" aria-label="Nota de 0 a 10">
         ${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="${g===v?'selected':''}" data-action="finish-grade" data-value="${v}" aria-pressed="${g===v}">${v}</button>`).join('')}
@@ -960,7 +985,7 @@ app.addEventListener('click',e=>{
   if (!el) return;
   const a=el.dataset.action, t=cur();
   switch(a){
-    case 'exit': window.location.href='index.html'; break;
+    case 'exit': window.location.href=BACK_URL; break;
     case 'new-topic': S.nameSheet={mode:'create',value:'',error:false}; render(); setTimeout(()=>$('name-input')&&$('name-input').focus(),60); break;
     case 'open-topic': openTopic(+el.dataset.topic); break;
     case 'grade-sheet': {
@@ -1169,313 +1194,161 @@ function setupAutoHide(scrollEl, headerEl, extra, startHidden){
   },{passive:true});
 }
 
+/* =====================================================================
+   Telas finais com o desenho comum (js/fluxo-relatorio.js)
+   ===================================================================== */
+let vtTeam = AptReport.TEAM.filter(m => m.assina).map((m, i) => ({ ...m, on: i === 0 }));
+S.sig.consultantName = AptReport.CONSULTORA.nome;
+let vtFinalDoc = null;
+const EDITING = (() => { const q = new URLSearchParams(location.search); return q.get('editar') ? { id:q.get('editar'), data:q.get('data'), hora:q.get('hora'), client:q.get('cliente') } : null; })();
+const fixOf = t => t.planState === 'confirmed' && t.plan ? t.plan : null;
+
 function renderFlow(){
-  const root=$('flow');
-  // guarda rolagem e estado do cabeçalho pra não "pular" ao redesenhar
-  const oldScroll=root.querySelector('.review-body, .report-pages');
-  const keepTop=oldScroll?oldScroll.scrollTop:0;
-  const oldHead=root.querySelector('.review-header, .report-topbar');
-  const wasHidden=!!(oldHead&&oldHead.classList.contains('hidden'));
-  const prevKind=root.dataset.kind||'';
-  let h='';
-  if (S.flow==='review') h=reviewHtml();
-  else if (S.flow==='generating') h=`<div class="report-shell" style="align-items:center;justify-content:center;"><div class="report-loading"><div class="spinner-lg"></div><p>Gerando relatório...</p></div></div>`;
-  else if (S.flow==='preview') h=previewHtml();
-  else if (S.flow==='finalized') h=finalizedHtml();
-  if (S.pending) h+=pendingHtml();
-  if (S.finalizeConfirm) h+=finalizeConfirmHtml();
-  root.innerHTML=h;
-  root.dataset.kind=S.flow||'';
-  const same = prevKind===(S.flow||'');
-  const sc=root.querySelector('.review-body, .report-pages');
-  const hd=root.querySelector('.review-header, .report-topbar');
-  if (sc && hd){
-    setupAutoHide(sc, hd, S.flow==='review'?16:20, same&&wasHidden);
-    if (same) sc.scrollTop=keepTop;
-  }
+  const root = $('flow');
+  const keep = root.querySelector('.fr-body')?.scrollTop || 0;
+  const prevKind = root.dataset.kind || '';
+  let h = '';
+  if (S.flow === 'review') h = reviewHtml();
+  else if (S.flow === 'preview') h = previewHtml();
+  else if (S.flow === 'finalized') h = finalizedHtml();
+  if (S.pending) h += pendingHtml();
+  if (S.finalizeConfirm) h += finalizeConfirmHtml();
+  root.innerHTML = h;
+  root.dataset.kind = S.flow || '';
+  const b = root.querySelector('.fr-body'); if (b && prevKind === (S.flow || '')) b.scrollTop = keep;
+  const notes = root.querySelector('#vt-notes'); if (notes) notes.oninput = e => { S.notes = e.target.value; };
+  const ci = root.querySelector('#pv-consultant'); if (ci) ci.oninput = e => { S.sig.consultantName = e.target.value; redrawSheet(); };
 }
+function redrawSheet(){ const sh = document.querySelector('#flow .pv-sheet'); if (sh) sh.innerHTML = AptReport.body(reportDoc()); }
 
-/* ---------- aviso: tópicos sem apontamentos ---------- */
+/* aviso: tópicos vazios ficam de fora (HU_F4.8) */
 function pendingHtml(){
-  const empty=S.topics.filter(isEmptyTopic), all=empty.length===S.topics.length;
-  const n=empty.length;
-  return `<div class="pending-overlay"><div class="pending-card" role="dialog" aria-label="Tópicos sem apontamentos">
-    <p class="modal-title">${all ? 'Nenhum tópico preenchido' : `${n} tópico${n===1?'':'s'} sem apontamentos`}</p>
-    <p class="modal-text">${all ? 'Adicione pelo menos um apontamento ou uma nota antes de revisar a visita.'
-      : `${n===1?'Este tópico não tem':'Estes tópicos não têm'} apontamentos nem nota. Se você continuar, ${n===1?'ele fica':'eles ficam'} fora da revisão e do relatório.`}</p>
-    <div class="pending-list-wrap">${empty.map(t=>`<div class="pending-list-item">${escapeHtml(t.name)}</div>`).join('')}</div>
-    <div class="pending-actions">
-      ${all ? '' : `<button class="pending-go-btn" data-action="pending-continue">Continuar sem ${n===1?'esse tópico':'esses tópicos'}</button>`}
-      <button class="pending-fill-btn" data-action="pending-fill">${ICON.arrowLeft(14)} Voltar e preencher</button>
-    </div></div></div>`;
+  const empty = S.topics.filter(isEmptyTopic), all = empty.length === S.topics.length, n = empty.length;
+  return FR.confirm(all
+    ? { title: 'Nenhum tópico preenchido', text: 'Registre pelo menos um apontamento ou uma nota antes de revisar a visita.', list: empty.map(t => t.name), ok: 'Voltar e preencher' }
+    : { title: `${FR.plural(n, 'tópico vazio', 'tópicos vazios')}`, text: `${n === 1 ? 'Este tópico não tem' : 'Estes tópicos não têm'} apontamentos, nota nem plano. Se continuar, ${n === 1 ? 'ele fica' : 'eles ficam'} fora da revisão e do relatório.`,
+        list: empty.map(t => t.name), cancel: 'Voltar e preencher', ok: 'Continuar' }).replace('class="fr-modal-ov"', `class="fr-modal-ov" data-pending="${all ? 'all' : 'some'}"`);
 }
 
-/* ---------- tela de revisão ---------- */
 function reviewHtml(){
-  const topics=reviewTopics(), st=stats(topics), excluded=S.topics.filter(isEmptyTopic);
-  const blocks=topics.map(t=>{
-    const items=t.items.map(i=>`
-      <div class="review-card" data-action="review-open-topic" data-topic="${t.id}">
-        ${i.text?`<p class="review-ap-text">${escapeHtml(i.text)}</p>`:''}
-        ${i.photos.length?`<div class="review-photo-row">${i.photos.map(src=>`<div class="review-photo-thumb" style="background-image:url('${src}')"></div>`).join('')}</div>`:''}
-        <p class="review-time">${i.time}</p>
-      </div>`).join('');
-    const plan = t.planState==='confirmed'&&t.plan
-      ? `<div class="plan-summary"><div class="plan-summary-icon">${ICON.planIcon(16)}</div>
-          <div class="plan-summary-text"><p class="plan-summary-title">Plano de ação</p><p class="plan-summary-desc">${escapeHtml(t.plan.whatToFix)}</p></div>
-          <button class="plan-edit-link" data-action="open-plan-sheet" data-topic="${t.id}">Editar</button></div>`
-      : `<div class="review-plan-missing">Sem plano de ação criado</div>`;
-    return `<div class="review-block">
-      <div class="category-header"><span>${escapeHtml(t.name)}</span>${t.grade!==null?`<span class="cat-grade">Nota ${t.grade}/10</span>`:''}</div>
-      ${items || `<p class="review-empty-topic">Nenhum apontamento neste tópico.</p>`}
-      ${plan}
-      ${t.prev&&t.prev.plan ? `<div class="review-plan-missing" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;box-shadow:var(--shadow-card);">Plano da visita anterior <span class="pp-pill ${t.prev.plan.status}">${t.prev.plan.status==='concluido'?'Concluído':'Pendente'}</span></div>` : ''}</div>`;
-  }).join('');
-  return `<div class="review-overlay">
-    <div class="review-header">
-      <div class="review-header-top"><button class="review-back" data-action="review-back">${ICON.arrowLeft(15)} Voltar</button></div>
-      <p class="review-title">Revisão da visita técnica</p>
-      <div class="review-stats">
-        <span class="review-stat">${pl(st.nTopics,'tópico','tópicos')}</span>
-        <span class="review-stat">${pl(st.nItems,'apontamento','apontamentos')}</span>
-        <span class="review-stat">${pl(st.nPhotos,'foto','fotos')}</span>
-        <span class="review-stat">${st.nPlans} plano${st.nPlans===1?'':'s'} de ação</span>
-      </div>
-    </div>
-    <div class="review-body">
-      ${excluded.length?`<div class="review-excluded">${ICON.info(16)}<span>${excluded.length===1?'1 tópico sem apontamentos ficou':excluded.length+' tópicos sem apontamentos ficaram'} de fora: ${excluded.map(t=>escapeHtml(t.name)).join(', ')}.</span></div>`:''}
-      ${blocks}
-      <p class="review-section-label">Considerações gerais</p>
-      <div class="notes-card">
-        <p>Resumo da visita, recomendações e observações que valem para o estabelecimento como um todo. Aparece no fim do relatório.</p>
-        <label for="notes-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Considerações gerais</label>
-        <textarea class="notes-input" id="notes-input" placeholder="Escreva as considerações gerais da visita...">${escapeHtml(S.notes)}</textarea>
-      </div>
-      ${!PREV ? `<button class="template-card" data-action="toggle-template" role="checkbox" aria-checked="${S.saveTemplate}">
-        <span class="tc-check ${S.saveTemplate?'on':''}">${S.saveTemplate?ICON.ok24():''}</span>
-        <span class="tc-text"><p class="tc-title">Salvar como modelo</p><p class="tc-desc">Os ${pl(st.nTopics,'tópico','tópicos')} desta visita ficam prontos para as próximas visitas. Desmarque se não quiser salvar.</p></span>
-      </button>` : ''}
-    </div>
-    <div class="review-footer"><button class="review-generate-btn" data-action="generate-report">${ICON.download(15)} Gerar relatório</button></div>
-  </div>`;
+  const topics = reviewTopics(), st = stats(topics), excluded = S.topics.filter(isEmptyTopic);
+  return FR.review({
+    title: 'Revisão da visita técnica', sub: CLIENT_NAME, editing: EDITING && EDITING.data,
+    stats: [{ v: st.nTopics, l: 'tópicos' }, { v: st.nItems, l: 'apontamentos' }, { v: st.nPhotos, l: 'fotos' }, { v: st.nPlans, l: 'planos de ação' }],
+    note: excluded.length ? `${excluded.length === 1 ? 'Ficou de fora, por estar vazio:' : 'Ficaram de fora, por estarem vazios:'} ${excluded.map(t => t.name).join(', ')}.` : '',
+    sections: topics.map(t => ({
+      name: t.name,
+      meta: t.grade !== null ? `Nota ${t.grade}/10` : 'Sem nota',
+      rows: t.items.map(i => ({ id: t.id, text: i.text, time: i.time, photos: i.photos })),
+      foot: (hasTextItem(t) || fixOf(t) ? FR.topicPlan(t.id, fixOf(t) ? { what: t.plan.savedWhatToFix || t.plan.whatToFix, until: t.plan.savedEndDate || t.plan.endDate } : null) : '')
+        + (t.prev && t.prev.plan ? `<div class="rv-row rv-row-plan"><p class="rv-prev" style="margin:0">Plano da visita anterior <span class="rv-pill ${t.prev.plan.status === 'concluido' ? 'ok' : 'warn'}">${t.prev.plan.status === 'concluido' ? 'Concluído' : 'Pendente'}</span></p></div>` : '')
+    })),
+    extra: `<div class="rv-field"><h2>Considerações gerais</h2><p>Resumo, recomendações e observações para o estabelecimento como um todo. Aparece no fim do relatório.</p>
+      <textarea id="vt-notes" placeholder="Escreva as considerações gerais (opcional)">${escapeHtml(S.notes)}</textarea></div>
+      ${!PREV && !EDITING ? `<button class="rv-opt ${S.saveTemplate ? 'on' : ''}" data-fr="template" role="checkbox" aria-checked="${S.saveTemplate}"><span class="pv-box">${FR.I.check}</span>
+        <span><b>Salvar tópicos como modelo</b><small>Os ${FR.plural(st.nTopics, 'tópico', 'tópicos')} desta visita ficam prontos para as próximas visitas.</small></span></button>` : ''}`,
+    cta: 'Gerar relatório'
+  });
 }
 
-/* ---------- páginas do relatório (usadas na prévia e no relatório final) ---------- */
-const REPORT_CSS = `
-  .rep .r-page{width:100%;max-width:400px;background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.10);padding:22px 18px;position:relative;margin:0 auto 20px;color:#181b19;font-family:'Open Sans',sans-serif;}
-  .rep .r-num{font-weight:800;font-variant-numeric:lining-nums tabular-nums;}
-  .rep .r-consult-name{font-size:11.5px;font-weight:700;margin:0;}
-  .rep .r-consult-sub{font-size:10px;color:#7c8480;margin:2px 0 0;}
-  .rep .r-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:1px;color:#1D9E75;margin:24px 0 10px;}
-  .rep .r-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:600;line-height:1.24;margin:0 0 22px;}
-  .rep .r-meta-grid{display:flex;flex-wrap:wrap;gap:16px 28px;margin-bottom:22px;}
-  .rep .r-meta-item .k{font-size:10px;color:#7c8480;font-weight:600;margin:0 0 3px;}
-  .rep .r-meta-item .v{font-size:12px;font-weight:700;margin:0;}
-  .rep .r-summary{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
-  .rep .r-summary-card{flex:1;min-width:68px;border:1px solid #e4e6e2;border-radius:12px;padding:14px 6px;text-align:center;}
-  .rep .r-summary-card .num{font-size:20px;margin:0 0 3px;display:block;}
-  .rep .r-summary-card .lbl{font-size:9.5px;color:#7c8480;font-weight:600;margin:0;}
-  .rep .r-summary-card.pct{background:#0F6E56;border-color:#0F6E56;color:#fff;}
-  .rep .r-summary-card.pct .lbl{color:rgba(255,255,255,.75);}
-  .rep .r-chart-box{border:1px solid #e4e6e2;border-radius:12px;padding:16px;}
-  .rep .r-chart-box h4{font-size:11px;font-weight:700;margin:0 0 14px;}
-  .rep .r-bar-list{display:flex;flex-direction:column;gap:11px;}
-  .rep .r-bar-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:5px;}
-  .rep .r-bar-head .cat-label{font-size:11px;font-weight:600;margin:0;}
-  .rep .r-bar-head .bar-pct{font-size:11px;font-weight:800;flex-shrink:0;}
-  .rep .r-bar-track{width:100%;height:6px;border-radius:3px;background:#e4e6e2;overflow:hidden;}
-  .rep .r-bar-fill{height:100%;border-radius:3px;background:#1D9E75;}
-  .rep .r-footer{margin-top:20px;padding-top:14px;border-top:1px solid #e4e6e2;display:flex;flex-direction:column;gap:4px;}
-  .rep .r-footer-tag{font-size:9px;color:#7c8480;}
-  .rep .r-footer-tag b{color:#181b19;}
-  .rep .r-section-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;margin:0 0 18px;}
-  .rep .r-intro{font-size:12px;color:#4d534f;line-height:1.6;margin:0 0 20px;}
-  .rep .r-category-title{font-family:'Playfair Display',serif;font-size:13.5px;font-weight:600;margin:28px 0 6px;display:flex;align-items:center;gap:8px;}
-  .rep .r-category-title:first-of-type{margin-top:0;}
-  .rep .r-category-title::after{content:'';flex:1;height:1px;background:#e4e6e2;order:1;}
-  .rep .r-category-title .r-cat-grade{order:2;font-family:'Open Sans',sans-serif;font-size:10px;font-weight:700;color:#fff;background:#1D9E75;border-radius:100px;padding:3px 8px;white-space:nowrap;}
-  .rep .r-category-title .r-cat-grade.none{background:#e4e6e2;color:#7c8480;}
-  .rep .r-item{padding:12px 0;}
-  .rep .r-item + .r-item{border-top:1px solid #efefed;}
-  .rep .r-item-text{font-size:12px;line-height:1.55;margin:0;font-weight:500;}
-  .rep .r-item-text::before{content:'✔ ';color:#1D9E75;}
-  .rep .r-item{break-inside:avoid;page-break-inside:avoid;}
-  .rep .r-item-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-  .rep .r-item-text + .r-item-photos{margin-top:10px;}
-  .rep .r-item-photos .ph{width:100%;aspect-ratio:4/3;border-radius:8px;background-size:cover;background-position:center;border:1px solid #e4e6e2;}
-  .rep .r-plan-box,.rep .r-sig-block,.rep .r-chart-box,.rep .r-category-title{break-inside:avoid;page-break-inside:avoid;}
-  .rep .r-category-title{break-after:avoid;page-break-after:avoid;}
-  .rep .r-empty{font-size:11.5px;color:#7c8480;font-style:italic;margin:8px 0 0;}
-  .rep .r-plan-box{margin-top:10px;padding-top:12px;border-top:1px solid #e4e6e2;display:flex;gap:10px;}
-  .rep .r-plan-rail{width:3px;border-radius:2px;background:#1D9E75;flex-shrink:0;}
-  .rep .r-plan-label{font-size:9.5px;font-weight:700;color:#0F6E56;text-transform:uppercase;letter-spacing:.4px;margin:0 0 9px;}
-  .rep .r-plan-row{font-size:11px;margin:0 0 7px;line-height:1.5;color:#4d534f;}
-  .rep .r-plan-row .lbl{font-weight:700;color:#181b19;}
-  .rep .r-plan-dates-row{display:flex;gap:22px;flex-wrap:wrap;}
-  .rep .r-notes{font-size:12px;line-height:1.7;color:#181b19;margin:0;white-space:pre-wrap;}
-  .rep .r-sig-block{margin-top:16px;}
-  .rep .r-sig-block + .r-sig-block{margin-top:22px;padding-top:18px;border-top:1px solid #e4e6e2;}
-  .rep .r-sig-heading{font-size:11px;font-weight:700;margin:0 0 10px;}
-  .rep .r-sig-preview{font-family:'Playfair Display',serif;font-style:italic;font-size:17px;border-bottom:1px solid #c7ccc8;padding-bottom:5px;margin-bottom:8px;min-height:22px;}
-  .rep .r-sig-blank-line{height:36px;border-bottom:1px solid #c7ccc8;margin-bottom:8px;}
-  .rep .r-sig-printed-name{font-size:12.5px;font-weight:700;margin:0 0 10px;}
-  .rep .r-sig-printed-name.placeholder{color:#7c8480;font-weight:600;font-style:italic;}
-  .rep .r-sig-role{font-size:10px;color:#7c8480;margin:0;}
-`;
-(function injectReportCss(){ const st=document.createElement('style'); st.textContent=REPORT_CSS; document.head.appendChild(st); })();
-
-function nowDisplay(){ const d=new Date(); return `${todayDisplay()} às ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
-
-function consultantLogoMarkup(){
-  let logo = ''; try{ logo = localStorage.getItem('apttaConsultoraLogo') || ''; }catch(e){}
-  const name = (S.sig && S.sig.consultantName) || 'Consultora';
-  return logo ? `<img src="${logo}" alt="">` : name.split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
-}
-function reportPages(preview){
-  const topics=reviewTopics(), st=stats(topics), gen=nowDisplay();
-  const consultant = S.sig.consultantName || 'Consultora';
-  const cover = `
-    <div class="r-page ${preview && !S.coverOn ? 'r-page-excluded' : ''}">
-      ${preview ? `<button class="r-page-toggle ${S.coverOn?'checked':''}" data-action="page-toggle" aria-pressed="${S.coverOn}"><span class="r-page-toggle-box">${S.coverOn?ICON.ok24():''}</span><span class="r-page-toggle-label">Incluir no PDF</span></button>` : ''}
-      <div class="r-topband"><div class="r-clogo" aria-label="Logo da consultora">${consultantLogoMarkup()}</div><p class="r-consult-name">${escapeHtml(consultant)}</p>
-      <p class="r-consult-sub">Consultoria em Segurança Alimentar</p></div>
-      <p class="r-eyebrow">Relatório de visita técnica</p>
-      <h1 class="r-title">${escapeHtml(CLIENT_NAME)}</h1>
-      <div class="r-meta-grid">
-        <div class="r-meta-item"><p class="k">Cliente</p><p class="v">${escapeHtml(CLIENT_NAME)}</p></div>
-        <div class="r-meta-item"><p class="k">Data da visita</p><p class="v r-num">${todayDisplay()}</p></div>
-        <div class="r-meta-item"><p class="k">Responsável técnico</p><p class="v">${escapeHtml(consultant)}</p></div>
-      </div>
-      <div class="r-summary">
-        <div class="r-summary-card"><span class="num r-num">${st.nTopics}</span><p class="lbl">Tópicos</p></div>
-        <div class="r-summary-card"><span class="num r-num">${st.nItems}</span><p class="lbl">Apontam.</p></div>
-        <div class="r-summary-card"><span class="num r-num">${st.nPlans}</span><p class="lbl">Planos</p></div>
-        ${st.avg!==null?`<div class="r-summary-card pct"><span class="num r-num">${fmtAvg(st.avg)}</span><p class="lbl">Nota média</p></div>`:''}
-      </div>
-      ${topics.some(t=>t.grade!==null)?`<div class="r-chart-box">
-        <h4>Nota por tópico</h4>
-        <div class="r-bar-list">
-          ${topics.filter(t=>t.grade!==null).map(t=>`<div><div class="r-bar-head"><p class="cat-label">${escapeHtml(t.name)}</p><span class="bar-pct r-num">${t.grade}/10</span></div>
-            <div class="r-bar-track"><div class="r-bar-fill" style="width:${t.grade*10}%;"></div></div></div>`).join('')}
-        </div>
-      </div>`:''}
-      <div class="r-footer"><span class="r-footer-tag">Documento gerado em <span class="r-num">${gen}</span></span><span class="r-footer-tag">gerado com <b>aptta</b></span></div>
-    </div>`;
-  const body = `
-    <div class="r-page">
-      <h2 class="r-section-title">Apontamentos da visita</h2>
-      <p class="r-intro">Registro do que foi observado em cada área, com as fotos e, quando houver, o plano de ação definido.</p>
-      ${topics.map(t=>`
-        <div class="r-category-title"><span>${escapeHtml(t.name)}</span>${t.grade!==null?`<span class="r-cat-grade">Nota ${t.grade}/10</span>`:''}</div>
-        ${t.items.length ? t.items.map(i=>`<div class="r-item">
-            ${i.text?`<p class="r-item-text">${escapeHtml(i.text)}</p>`:''}
-            ${i.photos.length?`<div class="r-item-photos">${i.photos.map(src=>`<div class="ph" style="background-image:url('${src}')"></div>`).join('')}</div>`:''}
-          </div>`).join('') : `<p class="r-empty">Sem apontamentos neste tópico.</p>`}
-        ${t.planState==='confirmed'&&t.plan ? `<div class="r-plan-box"><div class="r-plan-rail"></div><div>
-            <p class="r-plan-label">Plano de ação</p>
-            <p class="r-plan-row"><span class="lbl">O que deve ser corrigido:</span> ${escapeHtml(t.plan.whatToFix)}</p>
-            <p class="r-plan-row"><span class="lbl">Como será corrigido:</span> ${escapeHtml(t.plan.howToFix)}</p>
-            <p class="r-plan-row"><span class="lbl">Responsável:</span> ${escapeHtml(responsibleLabel(t.plan.savedResponsible||t.plan.responsible))}</p>
-            <div class="r-plan-dates-row"><p class="r-plan-row"><span class="lbl">Início:</span> <span class="r-num">${escapeHtml(t.plan.savedStartDate||'—')}</span></p><p class="r-plan-row"><span class="lbl">Conclusão:</span> <span class="r-num">${escapeHtml(t.plan.savedEndDate||'—')}</span></p></div>
-          </div></div>` : ''}
-      `).join('')}
-    </div>`;
-  const notes = S.notes.trim() ? `<div class="r-page"><h2 class="r-section-title">Considerações gerais</h2><p class="r-notes">${escapeHtml(S.notes.trim())}</p></div>` : '';
-  return { cover, body, notes, gen };
-}
-
-function signaturesPage(gen){
-  return `<div class="r-page"><h2 class="r-section-title">Assinaturas</h2>
-    <div class="r-sig-block" style="margin-top:0;"><p class="r-sig-heading">Assinatura da consultora</p>
-      <div class="r-sig-preview">${escapeHtml(S.sig.consultantName)||'&nbsp;'}</div><p class="r-sig-role">Consultora responsável</p></div>
-    ${S.sig.includeClient?`<div class="r-sig-block"><p class="r-sig-heading">Assinatura do responsável pelo estabelecimento</p>
-      <div class="r-sig-blank-line"></div>
-      <p class="r-sig-printed-name ${S.sig.clientName?'':'placeholder'}">${S.sig.clientName?escapeHtml(S.sig.clientName):'Nome não informado'}</p>
-      <p class="r-sig-role">Responsável pelo estabelecimento — espaço reservado para assinatura externa</p></div>`:''}
-    <div class="r-footer"><span class="r-footer-tag">Documento gerado automaticamente em <span class="r-num">${gen}</span></span><span class="r-footer-tag">Gerado com <b>aptta</b></span></div>
-  </div>`;
+function reportDoc(){
+  const n = AptReport.now();
+  return {
+    kind: 'visita', cliente: CLIENT_NAME,
+    data: EDITING ? EDITING.data : n.data, hora: EDITING ? EDITING.hora : n.hora, gerado: `${n.data} às ${n.hora}`,
+    consultora: { ...AptReport.CONSULTORA, nome: S.sig.consultantName || AptReport.CONSULTORA.nome },
+    signers: vtTeam.filter(m => m.on), pages: { resumo: S.coverOn }, obs: S.notes,
+    topics: reviewTopics().map(t => { const p = fixOf(t); return {
+      name: t.name, grade: t.grade,
+      obs: t.items.map(i => ({ t: i.time ? i.time.replace(':', 'h') : '', txt: i.text, photos: i.photos })),
+      fix: p ? { what: p.savedWhatToFix || p.whatToFix, how: p.savedHowToFix || p.howToFix, who: responsibleLabel(p.savedResponsible || p.responsible), from: p.savedStartDate || p.startDate, until: p.savedEndDate || p.endDate } : null
+    }; })
+  };
 }
 
 function previewHtml(){
-  const p=reportPages(true);
-  const sigCard=`<div class="report-sig-card rep">
-    <p class="report-sig-card-title">Assinaturas</p>
-    <p class="report-sig-card-sub">Esta é a área de assinatura do relatório. Confira os nomes antes de finalizar a visita.</p>
-    <div class="r-sig-block" style="margin-top:0;"><p class="r-sig-heading">Assinatura da consultora</p>
-      <div class="r-sig-preview" id="consultant-sig-preview">${escapeHtml(S.sig.consultantName)||'&nbsp;'}</div>
-      <input type="text" class="r-sig-input" id="consultant-sig-input" value="${escapeHtml(S.sig.consultantName)}" placeholder="Nome da consultora">
-      <p class="r-sig-role">Consultora responsável</p></div>
-    <div class="r-sig-block"><p class="r-sig-heading">Assinatura do responsável pelo estabelecimento</p>
-      <div class="r-sig-toggle-row">
-        <button class="r-sig-toggle-btn ${!S.sig.includeClient?'selected':''}" data-action="sig-no">Não incluir</button>
-        <button class="r-sig-toggle-btn ${S.sig.includeClient?'selected':''}" data-action="sig-yes">Incluir assinatura</button>
-      </div>
-      ${S.sig.includeClient?`<p style="font-size:11px;color:#7c8480;line-height:1.5;margin:2px 0 14px;">Isto só reserva um espaço em branco no PDF, com o nome impresso abaixo, para uma assinatura feita depois fora do app (ex: ClickSign, gov.br).</p>
-        <div class="r-sig-blank-line"></div>
-        <p class="r-sig-printed-name ${S.sig.clientName?'':'placeholder'}" id="client-sig-printed-name">${S.sig.clientName?escapeHtml(S.sig.clientName):'Nome não informado'}</p>
-        <input type="text" class="r-sig-input" id="client-sig-input" value="${escapeHtml(S.sig.clientName)}" placeholder="Nome do responsável pelo estabelecimento">
-        <p class="r-sig-role">Responsável pelo estabelecimento</p>`:''}
-    </div></div>`;
-  return `<div class="report-shell">
-    <div class="report-topbar">
-      <div class="review-header-top"><button class="review-back" data-action="report-back">${ICON.arrowLeft(15)} Voltar</button></div>
-      <p class="report-topbar-title">Prévia do relatório</p>
-    </div>
-    <div class="report-pages rep">${p.cover}${p.body}${p.notes}${sigCard}</div>
-    <div class="report-bottombar"><button data-action="finalize">${ICON.check(16)} Finalizar visita</button></div>
-  </div>`;
+  return FR.preview({
+    sub: CLIENT_NAME, editing: EDITING && EDITING.data, doc: reportDoc(),
+    pages: [{ k: 'resumo', label: 'Resumo', on: S.coverOn }, { k: 'resto', label: 'Áreas avaliadas e considerações', hint: 'Sempre incluídas', on: true, locked: true }, { k: 'sig', label: 'Assinaturas', hint: 'Sempre incluída', on: true, locked: true }],
+    consultant: S.sig.consultantName, team: vtTeam,
+    cta: EDITING ? 'Gerar novo relatório' : 'Finalizar visita'
+  });
 }
 
 function finalizeConfirmHtml(){
-  return `<div class="pending-overlay"><div class="pending-card" role="dialog" aria-label="Finalizar visita">
-    <p class="modal-title">Finalizar visita?</p>
-    <p class="modal-text">Depois de finalizada, o relatório fica pronto para compartilhar com o cliente.</p>
-    <div class="pending-actions">
-      <button class="pending-go-btn" data-action="finalize-confirm">${ICON.check(16)} Finalizar visita</button>
-      <button class="pending-fill-btn" data-action="finalize-cancel">Cancelar</button>
-    </div></div></div>`;
+  return FR.confirm(EDITING
+    ? { title: 'Gerar novo relatório?', text: 'Um novo relatório é emitido com as alterações. O relatório anterior continua guardado no histórico do cliente.', cancel: 'Cancelar', ok: 'Gerar novo relatório' }
+    : { title: 'Finalizar visita?', text: 'O relatório é gerado com as escolhas da prévia. Depois, você ainda pode abrir a visita pelo histórico do cliente e fazer alterações.', cancel: 'Cancelar', ok: 'Finalizar visita' })
+    .replace('class="fr-modal-ov"', 'class="fr-modal-ov" data-finalize');
 }
 
 function finalizedHtml(){
-  return `<div class="finalized-shell">
-    <div class="finalized-icon">${ICON.noteCheck(32)}</div>
-    <p class="finalized-title">Visita finalizada</p>
-    <p class="finalized-text">O relatório abriu numa nova aba do navegador. Por lá você pode imprimir ou salvar como PDF.${!PREV && S.saveTemplate ? ' Os tópicos desta visita foram salvos como modelo.' : ''}</p>
-    <div class="finalized-actions">
-      <button class="finalized-main" data-action="reopen-report">Abrir relatório novamente</button>
-      <button class="pending-fill-btn" data-action="go-home">${ICON.arrowLeft(14)} Voltar ao início</button>
-    </div></div>`;
+  return FR.finalized({
+    title: EDITING ? 'Novo relatório gerado' : 'Visita finalizada',
+    text: EDITING ? 'O relatório anterior continua no histórico do cliente.' : `O relatório está pronto para enviar ao cliente.${!PREV && S.saveTemplate ? ' Os tópicos foram salvos como modelo.' : ''}`,
+    docTitle: `Relatório de visita técnica – ${CLIENT_NAME}`, doc: vtFinalDoc, home: BACK_LABEL
+  });
 }
 
-/* relatório final, estático, aberto numa aba nova para imprimir / salvar como PDF */
-function buildStandaloneReportHtml(){
-  const p=reportPages(false);
-  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=1100">
-<title>Relatório de visita técnica — ${escapeHtml(CLIENT_NAME)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;}
-  body{margin:0;background:#eeeeec;padding:28px 12px 90px;font-family:'Open Sans',sans-serif;}
-  ${REPORT_CSS}
-  /* um documento contínuo: as seções seguem uma embaixo da outra, sem forçar página nova */
-  .doc{max-width:760px;margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.10);overflow:hidden;}
-  .rep .doc .r-page{max-width:none;margin:0;border-radius:0;box-shadow:none;padding:32px 44px;}
-  .rep .doc .r-page + .r-page{border-top:1px solid #e4e6e2;}
-  .rep .r-title{font-size:27px;}
-  .rep .r-item-photos{grid-template-columns:repeat(3,minmax(0,1fr));}
-  .print-btn{position:fixed;right:20px;bottom:20px;background:#0F6E56;color:#fff;border:none;cursor:pointer;font-family:'Open Sans',sans-serif;font-size:13px;font-weight:700;padding:13px 20px;border-radius:999px;}
-  @media print{ .print-btn{display:none!important;} body{background:#fff;padding:0;} .doc{box-shadow:none!important;border-radius:0!important;max-width:100%!important;} .rep .doc .r-page{padding:14px 4px!important;} .rep .doc .r-page + .r-page{border-top:1px solid #e4e6e2;margin-top:8px;} @page{size:A4;margin:9mm;} }
-  ${window.REPORT_THEME_CSS||''}
-</style></head>
-<body class="rep">
-  <div class="doc">${S.coverOn ? p.cover : ''}${p.body}${p.notes}${signaturesPage(p.gen)}</div>
-  <button class="print-btn" onclick="window.print()">Salvar como PDF</button>
-  <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));<\/script>
-</body></html>`;
+/* eventos das telas finais */
+$('flow').addEventListener('change', e => {
+  const a = e.target.closest('[data-fr]'); if (!a) return;
+  if (a.dataset.fr === 'page' && a.dataset.k === 'resumo'){ S.coverOn = a.checked; redrawSheet(); }
+  if (a.dataset.fr === 'signer'){ vtTeam[+a.dataset.i].on = a.checked; redrawSheet(); }
+});
+$('flow').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-fr="row"]')) e.target.click(); });
+$('flow').addEventListener('click', e => {
+  const ov = e.target.classList.contains('fr-modal-ov') ? e.target : null;
+  const a = e.target.closest('[data-fr]');
+  const modal = (a || ov) && (a || ov).closest('.fr-modal-ov');
+  if (modal){
+    if (!a && !ov) return;
+    const ok = a && a.dataset.fr === 'm-ok';
+    if (modal.dataset.pending){ S.pending = false; if (ok && modal.dataset.pending === 'some') openReview(); else { S.flow = null; if (ok || a) toList(); else render(); } return; }
+    if ('finalize' in modal.dataset){
+      S.finalizeConfirm = false;
+      if (ok){
+        vtFinalDoc = reportDoc();
+        if (!PREV && S.saveTemplate && !EDITING) saveAsTemplate();
+        AptReport.save(vtFinalDoc, { visit: EDITING ? EDITING.id : 'novo-' + Date.now(), client: CLIENT_NAME, kind: 'visita' });
+        S.flow = 'finalized';
+      }
+      render(); return;
+    }
+    return;
+  }
+  if (!a) return;
+  const k = a.dataset.fr;
+  if (k === 'back'){ S.flow = S.flow === 'preview' ? 'review' : null; render(); }
+  else if (k === 'row'){ S.flow = null; openTopic(+a.dataset.id); }
+  else if (k === 'plan'){ e.stopPropagation(); const t = findTopic(+a.dataset.id); if (fixOf(t)) openPlanSheet(t.id); else if (hasTextItem(t)) startPlanGeneration(t); }
+  else if (k === 'template'){ S.saveTemplate = !S.saveTemplate; render(); }
+  else if (k === 'generate'){ S.flow = 'preview'; S.coverOn = true; render(); }
+  else if (k === 'finalize'){ S.finalizeConfirm = true; render(); }
+  else if (k === 'fz-open') AptReport.view(vtFinalDoc);
+  else if (k === 'fz-download') AptReport.print(vtFinalDoc);
+  else if (k === 'fz-share') AptReport.share(vtFinalDoc, msg => toast(msg));
+  else if (k === 'fz-home') window.location.href = BACK_URL;
+});
+
+/* edição de uma visita finalizada (aberta pelo histórico do cliente) */
+if (EDITING){
+  const src = AptReport.SAMPLE.visita;
+  S.topics = src.topics.map(tp => {
+    const t = newTopic(tp.name);
+    t.grade = tp.grade;
+    t.items = tp.obs.map(o => ({ id: nextId++, text: o.txt, photos: o.photos || [], time: o.t.replace('h', ':') }));
+    if (tp.fix){ const f = tp.fix, resp = f.who.startsWith('Empresa') ? 'externo' : 'estabelecimento';
+      t.planState = 'confirmed';
+      t.plan = { whatToFix: f.what, howToFix: f.how, savedWhatToFix: f.what, savedHowToFix: f.how, aiWhatToFix: f.what, aiHowToFix: f.how,
+        responsible: resp, savedResponsible: resp, startDate: f.from, savedStartDate: f.from, endDate: f.until, savedEndDate: f.until, dateError: false }; }
+    return t;
+  });
+  S.notes = src.obs;
 }
 
 /* tópicos trazidos da visita anterior: mesmos nomes, sem apontamentos, com o histórico guardado em t.prev */
-if (PREV && Array.isArray(PREV.topics)){
+if (PREV && !EDITING && Array.isArray(PREV.topics)){
   S.topics = PREV.topics.map(pt => newTopic(pt.name, {
     date: PREV.date, grade: (pt.grade ?? null),
     items: (pt.items||[]).map(i => ({ text:i.text||'', photos:i.photos||[] })),

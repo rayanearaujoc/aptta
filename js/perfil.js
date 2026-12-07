@@ -2,7 +2,7 @@
    Aptta — Perfil do cliente
    ========================================================= */
 let CURRENT = null, PVIEW = 'visitas', CFGTAB = 'dados', COBR = 0;
-const BACK_MAP = { desempenho:'visitas', config:'visitas', cobranca:'financeiro' };
+const BACK_MAP = { desempenho:'visitas', config:'visitas', cobranca:'financeiro', visita:'visitas' };
 
 const CHARGES = [
   { ref:'Mensalidade de outubro', venc:'10/10/2026', v:450, st:'Pago', cls:'on', forma:'Link de pagamento', emiss:'01/10/2026',
@@ -13,11 +13,49 @@ const CHARGES = [
     hist:[{t:'Cobrança criada',d:'20/09/2026 às 14:00'},{t:'Lembrete enviado para você',d:'27/09/2026 às 10:00'},{t:'Venceu sem pagamento',d:'28/09/2026',pending:1}] },
 ];
 const VISITS = [
-  { t:'Visita técnica', d:'30/09/2026', nota:'8,6', sl:'nota', ic:'notebook-pen' },
-  { t:'Checklist padrão de limpeza', d:'15/08/2026', nota:'92%', sl:'conformidade', ic:'list-checks' },
-  { t:'Visita técnica', d:'20/06/2026', nota:'7,9', sl:'nota', ic:'notebook-pen' },
-  { t:'Checklist padrão de limpeza', d:'02/05/2026', nota:'85%', sl:'conformidade', ic:'list-checks' },
+  { id:'v1', kind:'visita', t:'Visita técnica', d:'30/09/2026', hora:'14h05 às 15h40', dur:'1h35', nota:'8,6', sl:'nota', ic:'notebook-pen' },
+  { id:'v2', kind:'checklist', t:'Checklist padrão de limpeza', d:'15/08/2026', hora:'09h10 às 10h25', dur:'1h15', nota:'92%', sl:'conformidade', ic:'list-checks' },
+  { id:'v3', kind:'visita', t:'Visita técnica', d:'20/06/2026', hora:'15h00 às 16h20', dur:'1h20', nota:'8,0', sl:'nota', ic:'notebook-pen' },
+  { id:'v4', kind:'checklist', t:'Checklist padrão de limpeza', d:'02/05/2026', hora:'10h00 às 11h05', dur:'1h05', nota:'85%', sl:'conformidade', ic:'list-checks' },
 ];
+let VSEL = 0, VFROM = '';
+/* alguns clientes com histórico próprio; os demais usam o de exemplo */
+const CLIENT_VISITS = {
+  'Nostra Pizzaria': [
+    { id:'n1', kind:'checklist', t:'Checklist padrão de limpeza', d:'27/08/2026', hora:'10h00 às 11h10', dur:'1h10', nota:'85%', sl:'conformidade', ic:'list-checks' },
+    { id:'n2', kind:'visita', t:'Visita técnica', d:'20/07/2026', hora:'14h30 às 15h50', dur:'1h20', nota:'8,0', sl:'nota', ic:'notebook-pen' } ],
+  'Escola Aprender': [
+    { id:'e1', kind:'checklist', t:'Checklist padrão de limpeza', d:'10/07/2026', hora:'08h30 às 09h40', dur:'1h10', nota:'92%', sl:'conformidade', ic:'list-checks' } ]
+};
+
+/* relatório de cada visita do histórico (protótipo: dados de exemplo + o que foi emitido neste navegador) */
+function visitDoc(v, c){
+  if (v.doc) return Object.assign({}, v.doc, { pages:{} });
+  const base = JSON.parse(JSON.stringify(AptReport.SAMPLE[v.kind]));
+  base.cliente = c.n; base.data = v.d; base.hora = v.hora; base.gerado = v.d + ' às ' + v.hora.split(' às ')[1];
+  if (v.id === 'v3' || v.id === 'n2') [7, 8, 8, 9, 8].forEach((g, i) => { if (base.topics[i]) base.topics[i].grade = g; });
+  if (v.id === 'v4' || v.id === 'n1') base.topics = AptReport.CK_TOPICS({ 1:'NC', 8:'NC', 15:'NC', 24:'NC', 12:'NA' });
+  if (base.kind === 'checklist') base.topics.forEach(t => t.items.forEach(i => { if (i.fix){ i.fix.from = v.d; } }));
+  return base;
+}
+function visitsFor(c){
+  const novos = AptReport.saved().filter(r => String(r.visit).startsWith('novo-') && r.client === c.n)
+    .map(r => { const d = r.data, isV = r.kind === 'visita';
+      const all = isV ? [] : d.topics.flatMap(t => t.items), na = all.filter(i => i.a === 'NA').length;
+      const graded = isV ? d.topics.filter(t => t.grade !== null && t.grade !== undefined) : [];
+      return { id:r.visit, kind:r.kind, t: isV ? 'Visita técnica' : d.modelo, d:d.data, hora:d.hora, dur:'–', ic: isV ? 'notebook-pen' : 'list-checks', doc:d,
+        nota: isV ? (graded.length ? (graded.reduce((s, t) => s + t.grade, 0) / graded.length).toLocaleString('pt-BR', { maximumFractionDigits:1, minimumFractionDigits:1 }) : '–')
+                  : Math.round(all.filter(i => i.a === 'C').length / Math.max(1, all.length - na) * 100) + '%',
+        sl: isV ? 'nota' : 'conformidade' }; });
+  return novos.concat(CLIENT_VISITS[c.n] || VISITS);
+}
+/* relatórios emitidos de uma visita: o primeiro, ao finalizar; os outros, depois de editar (nunca substituem) */
+function visitReports(v, c){
+  const first = { doc: visitDoc(v, c), label:'Emitido ao finalizar a visita' };
+  const later = AptReport.saved().filter(r => r.visit === v.id && !String(r.visit).startsWith('novo-')).reverse()
+    .map(r => ({ doc: r.data, label:'Emitido depois de editar a visita' }));
+  return [first].concat(later).reverse();
+}
 
 document.addEventListener('click', e => { if (e.target.closest('[data-nova-visita-home]')) openNovaVisita(true); });
 
@@ -33,13 +71,14 @@ function renderProfile(){
   app.classList.remove('hide-topsearch', 'on-clientes', 'has-fab', 'on-inicio');
   app.classList.add('in-detail');
   setActive('clientes');
-  const parent = BACK_MAP[PVIEW];
+  const parent = PVIEW === 'visita' && VFROM === 'hist' ? null : BACK_MAP[PVIEW];
   const back = parent
     ? `<button class="back" data-pview="${parent}"><i data-lucide="arrow-left"></i>Voltar</button>`
-    : `<button class="back" data-back><i data-lucide="arrow-left"></i>Voltar para clientes</button>`;
+    : `<button class="back" data-back><i data-lucide="arrow-left"></i>Voltar</button>`;
 
   let body;
   if (PVIEW === 'desempenho') body = viewDesempenho(c);
+  else if (PVIEW === 'visita') body = viewVisita(c);
   else if (PVIEW === 'cobranca') body = viewCobranca();
   else if (PVIEW === 'config') body = viewConfig(c);
   else body = `
@@ -51,23 +90,44 @@ function renderProfile(){
 
   content.innerHTML = `<div class="v-gap">
     <div>${back}</div>
-    ${PVIEW === 'desempenho' ? '' : `${c.ov ? `<div class="alert"><i data-lucide="triangle-alert"></i>Este cliente tem um plano de ação vencido.</div>` : ''}
+    ${PVIEW === 'desempenho' || PVIEW === 'visita' ? '' : `
     <div class="card profile-head ph-color">${MARK('mark','#fff')}
       <div class="ph-left">
-        <div class="cc-ava">${clientFace(c)}<span class="st ${c.s?'':'off'}"></span></div>
-        <div><div class="ph-name"><h2>${c.n}</h2><span class="badge ${c.s?'on':'off'}">${c.s?'Ativo':'Inativo'}</span></div>
+        <div class="cc-ava">${clientFace(c)}<span class="st ${stOf(c).k}"></span></div>
+        <div><div class="ph-name"><h2>${c.n}</h2><span class="badge ${stOf(c).k}">${stOf(c).l}</span></div>
           <div class="ph-type">${c.t}</div></div>
       </div>
-      <button class="icon-btn" data-pview="config" aria-label="Configurações do cliente" title="Configurações do cliente"><i data-lucide="settings"></i></button>
-    </div>`}
+      <div class="ph-actions">${c.s === 2 ? '<button class="btn btn-sm ph-convert" data-convert><i data-lucide="badge-check"></i>Converter em cliente</button>' : ''}
+      <button class="icon-btn" data-pview="config" aria-label="Configurações do cliente" title="Configurações do cliente"><i data-lucide="settings"></i></button></div>
+    </div>
+    ${c.ov ? `<button class="card ov-alert" data-plans-client aria-label="Ver planos de ação vencidos deste cliente">
+      <span class="ov-ic"><i data-lucide="triangle-alert"></i></span>
+      <span class="ov-txt"><b>1 plano de ação vencido</b><small>O prazo de correção já passou. Veja o plano e combine a solução com o cliente.</small></span>
+      <span class="ov-go">Ver plano<i data-lucide="chevron-right"></i></span>
+    </button>` : ''}`}
     ${body}
   </div>`;
   window.scrollTo(0,0);
   wireProfile();
   icons();
+  const crumb = PVIEW === 'visita' ? (visitsFor(c)[VSEL] || {}).t + ' de ' + (visitsFor(c)[VSEL] || {}).d : { desempenho:'Desempenho', cobranca:'Cobrança', config:'Configurações' }[PVIEW];
+  detailHeader(['Clientes', c.n].concat(crumb ? [crumb] : []));
 }
 
 function tabVisitas(){
+  const c = CLIENTES[CURRENT];
+  if (c.s === 2) return `
+    <div class="section-head"><div><h3>Suas visitas</h3></div></div>
+    <div class="card lead-empty">
+      <div class="le-anim" aria-hidden="true">
+        <span class="le-ic from"><i data-lucide="user-round-search"></i></span>
+        <span class="le-arrow"><i></i><i></i><i></i></span>
+        <span class="le-ic to"><i data-lucide="badge-check"></i></span>
+      </div>
+      <h4>Transforme este lead em cliente</h4>
+      <p>Leads ainda não têm visitas. Ao iniciar a primeira visita, ${escM(c.n)} vira cliente ativo.</p>
+      <button class="btn btn-primary" data-lead-visit><i data-lucide="play"></i>Iniciar primeira visita</button>
+    </div>`;
   return `
     <div class="section-head"><div><h3>Suas visitas</h3><p>Visitas técnicas e checklists feitos neste cliente</p></div><button class="btn btn-primary" data-nova-visita><i data-lucide="plus"></i>Nova visita</button></div>
     <div class="kpis">
@@ -75,19 +135,78 @@ function tabVisitas(){
       <div class="card mini-kpi"><div><div class="lbl">Visitas realizadas</div><div class="val">4</div><div class="meta">desde maio</div></div>${sparkline([1,2,3,4])}</div>
       <div class="card mini-kpi span is-link" data-plans-client role="link" tabindex="0" aria-label="Ver planos de ação deste cliente"><i data-lucide="arrow-up-right" class="kpi-go"></i><div><div class="lbl">Planos de ação abertos</div><div class="val">2</div><div class="meta">de 5 criados</div></div>${donut({parts:[{value:3,color:C.green},{value:2,color:C.tint}], size:64, stroke:9})}</div>
     </div>
-    <div class="card perf-link" data-pview="desempenho">
+    <div class="card perf-link" data-pview="desempenho" role="link" tabindex="0">
       <span class="ic"><i data-lucide="trending-up"></i></span>
       <span class="txt"><b>Ver desempenho</b><small>Evolução das notas das visitas e checklists, pronta para enviar ao cliente</small></span>
       <i data-lucide="chevron-right"></i>
     </div>
-    <div class="table-card"><div class="card-head" style="padding:20px 20px 0;margin-bottom:8px"><div><div class="card-title">Histórico de visitas</div><div class="card-sub">Da mais recente para a mais antiga</div></div></div><table>
+    <div class="table-card vh-table"><div class="card-head" style="padding:20px 20px 0;margin-bottom:8px"><div><div class="card-title">Histórico de visitas</div><div class="card-sub">Da mais recente para a mais antiga</div></div></div><table class="vh">
       <thead><tr><th>Visita</th><th>Data</th><th style="text-align:right">Resultado</th><th></th></tr></thead>
-      <tbody>${VISITS.map(v => `<tr>
+      <tbody>${visitsFor(c).map((v, vi) => `<tr class="is-click" data-visit="${vi}" tabindex="0">
         <td><div class="cell-main"><div class="row-ic"><i data-lucide="${v.ic}" style="width:16px;height:16px"></i></div><b>${v.t}</b></div></td>
         <td data-th="Data">${v.d}<div class="cell-sub">Finalizada</div></td>
-        <td data-th="Resultado" class="res"><b>${v.nota}</b><small>${v.sl}</small></td>
+        <td data-th="Resultado" class="hres-cell"><span class="hres"><b>${v.nota}</b><small>${v.sl}</small></span></td>
         <td class="cell-go m-hide"><i data-lucide="chevron-right"></i></td>
-      </tr>`).join('')}</tbody></table></div>`;
+      </tr>`).join('')}</tbody></table></div>
+    <div class="card vh-list">
+      <div class="card-title">Histórico de visitas</div>
+      ${visitsFor(c).map((v, vi) => `<button class="vh-row" data-visit="${vi}">
+        <span class="row-ic"><i data-lucide="${v.ic}"></i></span>
+        <span class="vh-txt"><b>${v.t}</b><small>${v.d}</small></span>
+        <span class="hres"><b>${v.nota}</b><small>${v.sl}</small></span>
+        <i data-lucide="chevron-right" class="vh-go"></i>
+      </button>`).join('')}
+    </div>`;
+}
+
+/* ===== Visita do histórico: consultar, editar e reabrir os relatórios (HU_F4.10) ===== */
+function viewVisita(c){
+  const v = visitsFor(c)[VSEL]; if (!v) return '';
+  const reps = visitReports(v, c), last = reps[0].doc;
+  return `
+    <div class="card vd-head">
+      <div class="vd-id"><span class="row-ic"><i data-lucide="${v.ic}"></i></span>
+        <div class="vd-id-txt"><h2>${escM(v.t)}</h2><p>${escM(c.n)}</p></div></div>
+      <dl class="vd-meta">
+        <div><dt>Data</dt><dd>${v.d}</dd></div>
+        <div><dt>Atendimento</dt><dd>${escM(v.hora)}${v.dur !== '–' ? ` – ${v.dur}` : ''}</dd></div>
+        <div><dt>${v.sl === 'nota' ? 'Nota média' : 'Conformidade'}</dt><dd>${v.nota}</dd></div>
+        <div><dt>Situação</dt><dd>Finalizada</dd></div>
+      </dl>
+      <div class="vd-actions"><button class="btn btn-outline" data-vd="edit"><i data-lucide="pencil"></i>Editar visita</button></div>
+    </div>
+    <div class="card vd-reps">
+      <div class="card-title">Relatório</div>
+      ${repRow(reps[0], 0, v)}
+      ${reps.length > 1 ? `<p class="vd-old">Versões anteriores</p>${reps.slice(1).map((r, i) => repRow(r, i + 1, v)).join('')}` : ''}
+    </div>`;
+}
+function repRow(r, i, v){
+  const act = (k, ic, lb, txt) => `<button class="vd-act ${txt ? 'has-txt' : ''}" data-vd="${k}" data-r="${i}" aria-label="${lb}" title="${lb}"><i data-lucide="${ic}"></i>${txt ? `<span>${lb}</span>` : ''}</button>`;
+  return `<div class="vd-rep">
+    <span class="vd-rep-ic"><i data-lucide="file-text"></i></span>
+    <div class="vd-rep-txt"><b>${v.kind === 'visita' ? 'Relatório de visita técnica' : 'Relatório de checklist'}</b><small><span class="m-hide">Gerado em </span>${escM(r.doc.gerado)}</small></div>
+    <div class="vd-rep-act">${act('open', 'eye', 'Ver', true)}${act('download', 'download', 'Baixar PDF')}${act('share', 'share-2', 'Compartilhar')}</div>
+  </div>`;
+}
+function wireVisita(){
+  if (PVIEW !== 'visita') return;
+  const c = CLIENTES[CURRENT], v = visitsFor(c)[VSEL]; if (!v) return;
+  const reps = visitReports(v, c);
+  content.querySelectorAll('[data-vd]').forEach(b => b.onclick = () => {
+    const k = b.dataset.vd, r = reps[+b.dataset.r || 0];
+    if (k === 'open') AptReport.view(r.doc, toast);
+    if (k === 'download') AptReport.print(r.doc);
+    if (k === 'share') AptReport.share(r.doc, toast);
+    if (k === 'edit'){
+      try{ localStorage.removeItem('apttaEditando');
+        if (v.kind === 'checklist') localStorage.removeItem('checklistTemplateAtivo');
+        else localStorage.setItem('visitaTecnicaInicio', JSON.stringify({ mode:'zero', client:c.n }));
+      }catch(e){}
+      const q = new URLSearchParams({ editar:v.id, data:v.d, hora:v.hora, cliente:c.n, voltar:`visita/${CURRENT}/${v.id}${VFROM === 'hist' ? '/hist' : ''}` });
+      window.location.href = (v.kind === 'checklist' ? 'checklist.html?' : 'visita-tecnica.html?') + q;
+    }
+  });
 }
 
 function tabFinanceiro(){
@@ -96,9 +215,9 @@ function tabFinanceiro(){
     <div class="kpis">
       <div class="card mini-kpi"><div><div class="lbl">Recebido</div><div class="val" style="color:var(--green-700)">${money(450)}</div><div class="meta">1 cobrança paga</div></div></div>
       <div class="card mini-kpi"><div><div class="lbl">Atrasado</div><div class="val" style="color:var(--danger)">${money(200)}</div><div class="meta">1 cobrança vencida</div></div></div>
-      <div class="card mini-kpi span feature">${MARK('mark','#fff')}<div><div class="lbl">Pendente</div><div class="val">${money(450)}</div><div class="meta">Mensalidade de novembro · vence em 25/11</div></div></div>
+      <div class="card mini-kpi span feature">${MARK('mark','#fff')}<div><div class="lbl">Pendente</div><div class="val">${money(450)}</div><div class="meta">Mensalidade de novembro – vence em 25/11</div></div></div>
     </div>
-    <div class="table-card"><div class="card-head" style="padding:20px 20px 0;margin-bottom:8px"><div><div class="card-title">Cobranças</div><div class="card-sub">Toque em uma cobrança para ver o histórico</div></div></div><table>
+    <div class="table-card"><div class="card-head" style="padding:20px 20px 0;margin-bottom:8px"><div><div class="card-title">Cobranças</div></div></div><table>
       <thead><tr><th>Cobrança</th><th>Vencimento</th><th>Valor</th><th>Status</th><th></th></tr></thead>
       <tbody>${CHARGES.map((x,i) => `<tr data-cobr="${i}">
         <td><div class="cell-main"><div class="row-ic"><i data-lucide="receipt" style="width:16px;height:16px"></i></div><div><b>${x.ref}</b><div class="cell-sub">${x.forma}</div></div></div></td>
@@ -134,6 +253,25 @@ const PERF = {
   checklist: { label:'Checklist', unit:'conformidade', meta:null, step:5, min:0, max:100,
                labels:['10/03','02/05','03/07','15/08','14/10'], values:[78,85,89,92,95] },
 };
+/* prévia da evolução das notas (visitas técnicas) para o card do perfil */
+function perfMini(){
+  const P = PERF.visita, W = 260, H = 76, L = 6, R = 34, T = 14, B = 18;
+  const n = P.values.length, x = i => L + i * (W - L - R) / (n - 1);
+  const lo = Math.min(...P.values) - 0.6, hi = Math.max(...P.values) + 0.3;
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const pts = P.values.map((v, i) => [x(i), y(v)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = line + ` L ${x(n - 1).toFixed(1)} ${H - B} L ${L} ${H - B} Z`;
+  const last = pts[n - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <path d="${area}" fill="var(--green-50)"/>
+    <path d="${line}" fill="none" stroke="var(--green-500)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === n - 1 ? 4 : 2.5}" fill="${i === n - 1 ? 'var(--green-700)' : '#fff'}" stroke="var(--green-500)" stroke-width="${i === n - 1 ? 0 : 1.5}"/>`).join('')}
+    <text x="${(last[0] + 8).toFixed(1)}" y="${(last[1] + 4).toFixed(1)}" class="pc-last">${fmtNota(P.values[n - 1])}</text>
+    <text x="${L}" y="${H - 3}" class="pc-axis">${P.labels[0]}</text>
+    <text x="${x(n - 1).toFixed(1)}" y="${H - 3}" class="pc-axis" text-anchor="end">${P.labels[n - 1]}</text>
+  </svg>`;
+}
 const fmtNota = v => v.toLocaleString('pt-BR', { minimumFractionDigits:1, maximumFractionDigits:1 });
 function perfFmt(k){ return k === 'visita' ? fmtNota : v => Math.round(v) + '%'; }
 function perfDelta(k){ return k === 'visita' ? fmtNota : v => Math.round(v) + ' p.p.'; }
@@ -193,7 +331,7 @@ function downloadPerf(){
   const c = CLIENTES[CURRENT], P = PERF[PERF_KIND], f = perfFmt(PERF_KIND);
   const W = 1200, H = 640, chart = perfChart(1100).replace('width="100%"', 'x="50" y="222" width="1100" height="300"');
   const titulo = PERF_KIND === 'visita' ? 'Notas das visitas técnicas' : 'Conformidade dos checklists';
-  const sub = (PERF_KIND === 'visita' ? 'De 0 a 10, por visita' : 'Percentual de itens conformes') + (P.meta !== null ? ` · Meta: ${f(P.meta)}` : '');
+  const sub = (PERF_KIND === 'visita' ? 'De 0 a 10, por visita' : 'Percentual de itens conformes') + (P.meta !== null ? ` – Meta: ${f(P.meta)}` : '');
   const hoje = new Date().toLocaleDateString('pt-BR');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:'Open Sans',Arial,sans-serif">
@@ -277,8 +415,14 @@ function cfgInativar(){
 }
 
 function wireProfile(){
+  const cv = content.querySelector('[data-convert]');
+  const lv = content.querySelector('[data-lead-visit]');
+  if (lv) lv.onclick = () => { const c = CLIENTES[CURRENT]; c.s = 1; renderProfile(); toast(`${c.n} agora é cliente ativo`); openNovaVisita(); };
+  content.querySelectorAll('[data-visit]').forEach(r => r.onclick = () => { VSEL = +r.dataset.visit; VFROM = ''; PVIEW = 'visita'; renderProfile(); });
+  wireVisita();
+  if (cv) cv.onclick = () => { const c = CLIENTES[CURRENT]; c.s = 1; renderProfile(); toast(`${c.n} agora é cliente ativo`); };
   content.querySelectorAll('[data-pview]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); PVIEW = el.dataset.pview; renderProfile(); }));
-  const back = content.querySelector('[data-back]'); if (back) back.onclick = () => go('clientes');
+  const back = content.querySelector('[data-back]'); if (back) back.onclick = () => go(LAST_PAGE || 'clientes');
   content.querySelectorAll('[data-cfgtab]').forEach(el => el.onclick = () => { CFGTAB = el.dataset.cfgtab; renderProfile(); });
   content.querySelectorAll('tr[data-cobr]').forEach(tr => tr.onclick = () => { COBR = +tr.dataset.cobr; PVIEW = 'cobranca'; renderProfile(); });
   content.querySelectorAll('.switch').forEach(s => s.onclick = () => s.classList.toggle('on'));
@@ -339,7 +483,7 @@ function toast(msg){
 /* ===== Novo cliente (HU_F2.1 — cadastro progressivo) ===== */
 const TIPOS_ESTAB = ['Restaurante','Padaria','Confeitaria','Pizzaria','Lanchonete','Cafeteria','Cozinha industrial','Hotel','Escola','Indústria de alimentos','Outro'];
 function openNovoCliente(){
-  const f = { logo:'', n:'', t:'', w:'', doc:'', rs:'', resp:'', mail:'', cep:'', end:'', cob:true, forma:'Link de pagamento', avisos:true, lembr:false };
+  const f = { lead:false, logo:'', n:'', t:'', w:'', doc:'', rs:'', resp:'', mail:'', cep:'', end:'', cob:true, forma:'Link de pagamento', avisos:true, lembr:false };
   let openSec = { extra:false, fin:false }, cnpjMsg = null, tried = false;
   const m = document.createElement('div');
   m.className = 'modal';
@@ -365,6 +509,11 @@ function openNovoCliente(){
           <div class="field"><label for="ncW">WhatsApp de contato *</label><input id="ncW" data-k="w" value="${f.w}" inputmode="tel" placeholder="(00) 0 0000-0000">${err(f.w.replace(/\D/g,'').length >= 10,'Informe um WhatsApp válido')}</div>
         </div>
 
+        <div class="nc-lead" data-sw="lead" role="switch" aria-checked="${f.lead}" tabindex="0">
+          <div><b>Cadastrar como lead</b><small>Contato em negociação, que ainda não fechou contrato</small></div>
+          <div class="switch ${f.lead?'on':''}" aria-hidden="true"></div>
+        </div>
+
         <button class="nc-sec ${openSec.extra?'open':''}" data-sec="extra"><span><b>Dados complementares</b><small>CNPJ, razão social, endereço, responsável e e-mail</small></span><i data-lucide="chevron-down"></i></button>
         ${openSec.extra ? `<div class="form-grid nc-sec-body">
           <div class="field full"><label for="ncDoc">CNPJ ou CPF</label>
@@ -387,7 +536,7 @@ function openNovoCliente(){
           <div class="setting"><div><b>Lembretes para você</b><small>Aviso quando uma cobrança deste cliente vencer</small></div><div class="switch ${f.lembr?'on':''}" data-sw="lembr" role="switch" aria-checked="${f.lembr}"></div></div>
         </div>` : ''}
       </div>
-      <div class="modal-foot"><button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" data-create><i data-lucide="check"></i>Cadastrar cliente</button></div>
+      <div class="modal-foot"><button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" data-create><i data-lucide="check"></i>${f.lead ? 'Cadastrar lead' : 'Cadastrar cliente'}</button></div>
     </div>`;
     icons();
     m.querySelectorAll('[data-k]').forEach(el => {
@@ -424,14 +573,15 @@ function openNovoCliente(){
     if (e.target.closest('[data-create]')){
       tried = true;
       if (!req()) return draw();
-      CLIENTES.unshift({ n:f.n.trim(), t:f.t, s:1, d:'', r:'', logo:f.logo });
+      CLIENTES.unshift({ n:f.n.trim(), t:f.t, s:f.lead ? 2 : 1, d:'', r:'', logo:f.logo });
       m.remove();
       if (typeof PAGE !== 'undefined') PAGE = 1;
-      if (typeof FILTER !== 'undefined') FILTER = 'ativos';
+      if (typeof FILTER !== 'undefined') FILTER = f.lead ? 'leads' : 'ativos';
       go('clientes');
-      toast(`${f.n.trim()} cadastrado como cliente ativo`);
+      toast(f.lead ? `${f.n.trim()} cadastrado como lead` : `${f.n.trim()} cadastrado como cliente ativo`);
     }
   });
+  m.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.classList.contains('nc-lead')){ e.preventDefault(); f.lead = !f.lead; draw(); m.querySelector('.nc-lead').focus(); } });
   document.body.appendChild(m);
   draw();
   setTimeout(() => { const n = m.querySelector('#ncN'); n && n.focus(); }, 30);
@@ -566,13 +716,12 @@ function openNovaVisita(fromHome){
     } else if (step === 'template'){
       ok = !!tpl;
       body = head('Escolha o modelo', 'Selecione o modelo de checklist que será aplicado nesta visita', true) + `<div class="modal-body"><div class="nv-list">
-        ${TEMPLATES.map(t => `<button class="nv-opt ${tpl===t.id?'on':''}" data-tpl="${t.id}">
-          <span class="ic"><i data-lucide="${t.tag==='padrao'?'clipboard-check':'clipboard-pen'}"></i></span>
+        ${TEMPLATES.map(t => `<button class="nv-opt no-ic ${tpl===t.id?'on':''}" data-tpl="${t.id}">
           <span class="txt"><b>${t.name}</b><small>${t.desc}</small><span class="tag ${t.tag==='padrao'?'green':'gray'}">${TEMPLATE_TAG_LABEL[t.tag]}</span></span>
           <span class="radio"></span></button>`).join('')}
         <button class="nv-opt new" data-new-tpl>
           <span class="ic dashed"><i data-lucide="plus"></i></span>
-          <span class="txt"><b>Criar novo modelo</b><small>Monte um modelo com as suas seções, itens e respostas.</small></span></button>
+          <span class="txt"><b>Criar novo modelo</b><small>Monte um modelo com os seus tópicos, itens e respostas.</small></span></button>
         ${wip ? `<div class="nv-note"><i data-lucide="info"></i>A criação de modelos personalizados ainda está sendo implementada. Em breve isso estará disponível no seu perfil.</div>` : ''}
       </div></div>`;
     } else {
@@ -595,8 +744,8 @@ function openNovaVisita(fromHome){
     }
   };
   const leave = (url) => {
-    try{ localStorage.setItem('apttaRetornoCliente', fromHome ? 'inicio' : String(cIdx)); }catch(e){}
-    window.location.href = url;
+    const back = fromHome ? (LAST_PAGE || 'inicio') : 'cliente/' + cIdx;
+    window.location.href = url + (url.includes('?') ? '&' : '?') + 'voltar=' + encodeURIComponent(back);
   };
   const startVisit = mode => {
     const payload = { mode, client };
@@ -634,11 +783,80 @@ function openNovaVisita(fromHome){
   draw();
 }
 
-/* inicia: volta para o cliente quando a pessoa sai de uma visita */
+
+
+/* ===== Histórico de visitas (todas as clientes): abre a visita no perfil do cliente ===== */
+const toISO = d => d.split('/').reverse().join('');
+function histAll(){
+  const out = [];
+  CLIENTES.forEach((c, ci) => { if (ci === 0 || CLIENT_VISITS[c.n] || AptReport.saved().some(r => r.client === c.n))
+    visitsFor(c).forEach((v, vi) => out.push({ c, ci, v, vi })); });
+  return out.sort((a, b) => toISO(b.v.d).localeCompare(toISO(a.v.d)));
+}
+let HQ = '', HF = 'todos';
+const HTYPE = { visita:'Visitas técnicas', checklist:'Checklists' };
+function renderHistorico(){
+  const all = histAll(), n = k => all.filter(r => r.v.kind === k).length;
+  return `<div class="toolbar">
+      <label class="search"><input id="histSearch" type="text" placeholder="Buscar cliente pelo nome" value="${escM(HQ)}" /><i data-lucide="search"></i></label>
+      <div class="pills pills-box" id="histFilter">
+        <button data-f="todos" class="${HF==='todos'?'active':''}">Todas<span class="n">${all.length}</span></button>
+        <button data-f="visita" class="${HF==='visita'?'active':''}">Visitas técnicas<span class="n">${n('visita')}</span></button>
+        <button data-f="checklist" class="${HF==='checklist'?'active':''}">Checklists<span class="n">${n('checklist')}</span></button>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn btn-primary page-primary" data-nova-visita-home><i data-lucide="plus"></i>Nova visita</button>
+    </div>
+    <div id="histList"></div>`;
+}
+function histRows(){
+  const q = HQ.trim().toLowerCase();
+  return histAll().filter(r => (HF === 'todos' || r.v.kind === HF) && (!q || r.c.n.toLowerCase().includes(q)));
+}
+function drawHist(){
+  const rows = histRows(), box = document.getElementById('histList'); if (!box) return;
+  const res = v => `<span class="hres"><b>${v.nota}</b><small>${v.sl}</small></span>`;
+  box.innerHTML = !rows.length ? `<div class="card"><div class="placeholder"><div class="ic"><i data-lucide="search-x"></i></div><h3>Nenhuma visita encontrada</h3><p>Confira o nome do cliente ou troque o tipo de visita.</p></div></div>` : `
+    <div class="table-card vh-table hist-table"><table class="vh">
+      <thead><tr><th>Cliente</th><th>Visita</th><th>Data</th><th style="text-align:right">Resultado</th><th></th></tr></thead>
+      <tbody>${rows.map((r, i) => `<tr class="is-click" data-hist="${i}" tabindex="0">
+        <td><div class="cell-main"><div class="vc-ava">${clientFace(r.c)}</div><b>${escM(r.c.n)}</b></div></td>
+        <td>${escM(r.v.t)}</td><td>${r.v.d}</td>
+        <td class="hres-cell">${res(r.v)}</td>
+        <td class="cell-go"><i data-lucide="chevron-right"></i></td></tr>`).join('')}</tbody></table></div>
+    <div class="card vh-list">
+      ${rows.map((r, i) => `<button class="vh-row" data-hist="${i}">
+        <span class="vc-ava">${clientFace(r.c)}</span>
+        <span class="vh-txt"><b>${escM(r.c.n)}</b><small>${escM(r.v.kind === 'visita' ? 'Visita técnica' : 'Checklist')} – ${r.v.d}</small></span>
+        ${res(r.v)}
+        <i data-lucide="chevron-right" class="vh-go"></i></button>`).join('')}
+    </div>`;
+  box.querySelectorAll('[data-hist]').forEach(el => {
+    el.onclick = () => { const r = rows[+el.dataset.hist]; LAST_PAGE = 'visitas-hist'; CURRENT = r.ci; VSEL = r.vi; VFROM = 'hist'; PVIEW = 'visita'; renderProfile(); };
+    el.onkeydown = e => { if (e.key === 'Enter') el.click(); };
+  });
+  icons();
+}
+function wireHistorico(){
+  drawHist();
+  document.getElementById('histSearch').addEventListener('input', e => { HQ = e.target.value; drawHist(); });
+  document.querySelectorAll('#histFilter button').forEach(b => b.onclick = () => {
+    HF = b.dataset.f; document.querySelectorAll('#histFilter button').forEach(x => x.classList.toggle('active', x === b)); drawHist();
+  });
+}
+PAGES['visitas-hist'].render = renderHistorico;
+PAGES['visitas-hist'].after = wireHistorico;
+
+/* inicia: volta para onde a pessoa estava antes de abrir a visita (index.html#rota) */
 (function(){
-  let back = null;
-  try{ back = localStorage.getItem('apttaRetornoCliente'); localStorage.removeItem('apttaRetornoCliente'); }catch(e){}
-  if (back === 'inicio') go('inicio');
-  else if (back !== null && CLIENTES[+back]){ go('clientes'); CURRENT = +back; PVIEW = 'visitas'; renderProfile(); }
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h) history.replaceState(null, '', location.pathname + location.search);
+  const [kind, a, b, c] = h.split('/');
+  if (kind === 'visita' && CLIENTES[+a]){
+    go(c === 'hist' ? 'visitas-hist' : 'clientes');
+    CURRENT = +a; VSEL = Math.max(0, visitsFor(CLIENTES[CURRENT]).findIndex(v => v.id === b));
+    VFROM = c === 'hist' ? 'hist' : ''; PVIEW = 'visita'; renderProfile();
+  } else if (kind === 'cliente' && CLIENTES[+a]){ go('clientes'); CURRENT = +a; PVIEW = 'visitas'; renderProfile(); }
+  else if (PAGES[kind]) go(kind);
   else go('inicio');
 })();

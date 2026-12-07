@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* iOS: evita o zoom automático ao tocar num campo, sem mudar o tamanho das fontes (o zoom com dois dedos continua) */
+(function(){
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios) return;
+  var m = document.querySelector('meta[name="viewport"]');
+  if (m) m.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
+})();
+</script>
+<title>Aptta — Entrar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Open+Sans:wght@400;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/app.css" />
+<link rel="stylesheet" href="css/login.css" />
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="auth">
+  <div class="auth-wrap">
+    <aside class="auth-brand" aria-hidden="true">
+      <svg class="auth-mark" viewBox="0 0 62 62"><path fill="#fff" d="M51.334 0C57.0037 0.00020936 61.5996 4.59684 61.5996 10.2666V61.5986H43.8672C38.1973 61.5986 33.6006 57.002 33.6006 51.332V25.666H0.000976562V9.1416C0.00118129 4.09287 4.09478 0 9.14355 0H51.334ZM26.0137 48.9902C26.0137 55.953 20.369 61.5975 13.4062 61.5977H0V45.5908C3.00486e-05 38.628 5.64465 32.9835 12.6074 32.9834H26.0137V48.9902Z"/></svg>
+      <h2 class="ab-quote">Sua consultoria em segurança alimentar, do checklist ao relatório.</h2>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-logo"><img src="images/logo.svg" alt=""><span>Aptta</span></div>
+      <div id="authView"></div>
+      <p class="auth-legal">Ao continuar, você concorda com os <a href="#" onclick="return false">Termos de uso</a> e a <a href="#" onclick="return false">Política de privacidade</a>.</p>
+    </main>
+  </div>
+<script src="js/login.js"></script>
+</body>
+</html>

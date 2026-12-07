@@ -16,7 +16,7 @@
 </script>
 <title>Checklist de inspeção técnica</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Open+Sans:wght@400;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --green-900:#0F6E56;
@@ -399,11 +399,6 @@
   #report-root .report-topbar-title{ font-family:'Playfair Display',serif; font-size:17px; font-weight:600; color:#fff; margin:0; }
 
   /* ---- barra de escolha de páginas opcionais do relatório ---- */
-  #report-root .r-page-toggle{ position:absolute; top:16px; right:16px; display:flex; align-items:center; gap:6px; border:none; background:transparent; padding:0; cursor:pointer; z-index:2; }
-  #report-root .r-page-toggle-box{ width:20px; height:20px; border-radius:6px; border:1.5px solid #c7ccc8; background:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  #report-root .r-page-toggle.checked .r-page-toggle-box{ background:#1D9E75; border-color:#1D9E75; }
-  #report-root .r-page-toggle-label{ font-size:9.5px; font-weight:700; color:#4d534f; white-space:nowrap; }
-  #report-root .r-page-excluded{ opacity:.42; }
   /* min-height:0 é essencial aqui: sem isso, um filho flex:1 com overflow-y:auto não
      rola de verdade — ele simplesmente cresce além da tela, empurrando a barra de
      baixo (e a seção de assinaturas) para fora da área visível. Foi esse o bug que
@@ -416,108 +411,25 @@
   #report-root .report-bottombar button{ flex:1; padding:14px; border-radius:12px; font-size:14px; font-weight:700; border:none; display:flex; align-items:center; justify-content:center; gap:8px; }
   #report-root .report-finalize-btn{ background:var(--green-700); color:#fff; }
 
-  #report-root .r-page{
     width:100%; max-width:400px; background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,0.10);
     padding:22px 18px; position:relative;
   }
-  #report-root .r-num{ font-family:'Open Sans',sans-serif; font-weight:800; font-variant-numeric:lining-nums tabular-nums; }
 
-  #report-root .r-topband{ display:flex; align-items:center; justify-content:space-between; }
-  #report-root .r-consult-name{ font-size:11.5px; font-weight:700; color:#181b19; margin:0; }
-  #report-root .r-consult-sub{ font-size:10px; color:#7c8480; margin:2px 0 0; }
-  #report-root .r-brand{ display:flex; align-items:center; gap:6px; }
-  #report-root .r-brand-word{ font-family:'Playfair Display',serif; font-weight:700; font-size:14px; color:#181b19; }
 
-  #report-root .r-eyebrow{ font-size:10.5px; font-weight:700; letter-spacing:1px; color:#1D9E75; margin:24px 0 10px; }
-  #report-root .r-title{ font-family:'Playfair Display',serif; font-size:21px; font-weight:600; line-height:1.24; margin:0 0 22px; color:#181b19; }
 
-  #report-root .r-meta-grid{ display:flex; flex-wrap:wrap; gap:16px 28px; margin-bottom:22px; }
-  #report-root .r-meta-item .k{ font-size:10px; color:#7c8480; font-weight:600; margin:0 0 3px; }
-  #report-root .r-meta-item .v{ font-size:12px; font-weight:700; color:#181b19; margin:0; }
 
-  #report-root .r-summary{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
-  #report-root .r-summary-card{ flex:1; min-width:68px; border:1px solid #e4e6e2; border-radius:12px; padding:14px 6px; text-align:center; }
-  #report-root .r-summary-card .num{ font-size:20px; margin:0 0 3px; display:block; }
-  #report-root .r-summary-card .lbl{ font-size:9.5px; color:#7c8480; font-weight:600; }
-  #report-root .r-summary-card.tot .num{ color:#181b19; }
-  #report-root .r-summary-card.ok .num{ color:#1D9E75; }
-  #report-root .r-summary-card.nc .num{ color:#c0392b; }
-  #report-root .r-summary-card.pct{ background:#0F6E56; border-color:#0F6E56; }
-  #report-root .r-summary-card.pct .num{ color:#fff; }
-  #report-root .r-summary-card.pct .lbl{ color:rgba(255,255,255,0.75); }
 
-  #report-root .r-chart-box{ border:1px solid #e4e6e2; border-radius:12px; padding:16px; margin-bottom:14px; }
-  #report-root .r-chart-box h4{ font-size:11px; letter-spacing:.2px; color:#181b19; font-weight:700; margin:0 0 14px; }
-  #report-root .r-pie-row{ display:flex; flex-direction:column; align-items:center; gap:14px; }
-  #report-root .r-pie-legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:7px 14px; }
-  #report-root .r-pie-legend-item{ display:flex; align-items:center; gap:6px; font-size:10.5px; color:#4d534f; font-weight:600; white-space:nowrap; }
-  #report-root .r-pie-legend-item .dot{ width:8px; height:8px; border-radius:2px; flex-shrink:0; }
-  #report-root .r-pie-legend-item b{ color:#181b19; font-weight:800; margin-left:2px; }
 
-  #report-root .r-bar-list{ display:flex; flex-direction:column; gap:11px; }
-  #report-root .r-bar-row{ display:flex; flex-direction:column; gap:5px; }
-  #report-root .r-bar-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
-  #report-root .r-bar-head .cat-label{ font-size:11px; font-weight:600; color:#181b19; line-height:1.25; margin:0; }
-  #report-root .r-bar-head .bar-pct{ font-size:11px; font-weight:800; color:#181b19; flex-shrink:0; }
-  #report-root .r-bar-track{ width:100%; height:6px; border-radius:3px; background:#e4e6e2; overflow:hidden; }
-  #report-root .r-bar-fill{ height:100%; border-radius:3px; background:#1D9E75; }
 
-  #report-root .r-footer{ margin-top:20px; padding-top:14px; border-top:1px solid #e4e6e2; display:flex; flex-direction:column; gap:4px; }
-  #report-root .r-footer-tag{ font-size:9px; color:#7c8480; letter-spacing:.3px; }
-  #report-root .r-footer-tag b{ color:#181b19; font-weight:700; }
 
-  #report-root .r-section-title{ font-family:'Playfair Display',serif; font-size:16px; font-weight:600; margin:0 0 18px; color:#181b19; }
-  #report-root .r-category-title{ font-family:'Playfair Display',serif; font-size:13px; font-weight:600; color:#181b19; margin:26px 0 14px; display:flex; align-items:center; gap:8px; }
-  #report-root .r-category-title:first-of-type{ margin-top:0; }
-  #report-root .r-category-title::after{ content:''; flex:1; height:1px; background:#e4e6e2; }
 
-  #report-root .r-intro{ font-size:12px; color:#4d534f; line-height:1.6; margin:0 0 20px; }
 
-  #report-root .r-item{ padding:18px 0 4px; }
-  #report-root .r-item + .r-item{ border-top:1px solid #e4e6e2; padding-top:18px; }
-  #report-root .r-item-text{ font-size:12px; line-height:1.55; margin:0; color:#181b19; font-weight:500; }
-  #report-root .r-nc-label{ font-size:9.5px; font-weight:700; color:#c0392b; text-transform:uppercase; letter-spacing:.4px; margin:0 0 5px; }
-  #report-root .r-item-comment{ font-size:11px; font-style:italic; color:#4d534f; margin:12px 0 0; padding-left:10px; border-left:2px solid #e4e6e2; }
-  #report-root .r-item-photos{ display:flex; gap:7px; margin-top:12px; flex-wrap:wrap; }
-  #report-root .r-item-photos .ph{ width:52px; height:52px; border-radius:8px; background-size:cover; background-position:center; border:1px solid #e4e6e2; flex-shrink:0; }
 
-  #report-root .r-plan-box{ margin-top:14px; padding-top:14px; border-top:1px solid #e4e6e2; display:flex; gap:10px; }
-  #report-root .r-plan-rail{ width:3px; border-radius:2px; background:#1D9E75; flex-shrink:0; }
-  #report-root .r-plan-content{ flex:1; min-width:0; }
-  #report-root .r-plan-label{ font-size:9.5px; font-weight:700; color:#0F6E56; text-transform:uppercase; letter-spacing:.4px; margin:0 0 9px; }
-  #report-root .r-plan-row{ font-size:11px; margin-bottom:8px; line-height:1.5; color:#4d534f; }
-  #report-root .r-plan-row:last-child{ margin-bottom:0; }
-  #report-root .r-plan-row .lbl{ font-weight:700; color:#181b19; }
-  #report-root .r-plan-dates-row{ display:flex; gap:22px; margin-top:11px; flex-wrap:wrap; }
 
-  #report-root .r-check-legend{ display:flex; gap:16px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid #e4e6e2; flex-wrap:wrap; }
-  #report-root .r-check-legend-item{ display:flex; align-items:center; gap:6px; font-size:10px; color:#4d534f; font-weight:600; }
-  #report-root .r-check-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid #e4e6e2; }
-  #report-root .r-check-row:last-child{ border-bottom:none; }
-  #report-root .r-check-row-text{ font-size:11px; line-height:1.5; color:#181b19; margin:0; flex:1; }
-  #report-root .r-check-status{ width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  #report-root .r-check-status.ok{ background:#1D9E75; }
-  #report-root .r-check-status.nc{ background:#c0392b; }
-  #report-root .r-check-status.na{ background:#7c8480; }
-  #report-root .r-check-status.legend-size{ width:14px; height:14px; }
 
-  #report-root .r-sig-block{ margin-top:16px; }
-  #report-root .r-sig-block + .r-sig-block{ margin-top:22px; padding-top:18px; border-top:1px solid #e4e6e2; }
-  #report-root .r-sig-heading{ font-size:11px; font-weight:700; color:#181b19; margin:0 0 10px; }
-  #report-root .r-sig-preview{ font-family:'Playfair Display',serif; font-style:italic; font-size:17px; color:#181b19; border-bottom:1px solid #c7ccc8; padding-bottom:5px; margin-bottom:8px; min-height:22px; }
   /* linha em branco reservada pra assinatura feita fora do app (ClickSign, gov.br etc.) —
      diferente da assinatura da consultora, aqui NÃO renderizamos o nome como se já estivesse assinado */
-  #report-root .r-sig-blank-line{ height:36px; border-bottom:1px solid #c7ccc8; margin-bottom:8px; }
-  #report-root .r-sig-printed-name{ font-size:12.5px; font-weight:700; color:#181b19; margin:0 0 10px; }
-  #report-root .r-sig-printed-name.placeholder{ color:#7c8480; font-weight:600; font-style:italic; }
-  #report-root .r-sig-input{ width:100%; border:1px solid #e4e6e2; border-radius:9px; padding:10px 12px; font-family:'Open Sans',sans-serif; font-size:13px; color:#181b19; margin-bottom:6px; }
-  #report-root .r-sig-input:focus{ outline:none; border-color:#1D9E75; }
-  #report-root .r-sig-role{ font-size:10px; color:#7c8480; margin:0; }
-  #report-root .r-sig-toggle-row{ display:flex; gap:8px; margin-bottom:12px; }
-  #report-root .r-sig-toggle-btn{ flex:1; border:1px solid #e4e6e2; border-radius:9px; background:#fff; color:#4d534f; font-size:12px; font-weight:700; padding:9px; }
-  #report-root .r-sig-toggle-btn.selected{ border-color:#0F6E56; background:#0F6E56; color:#fff; }
 
-  #report-root .r-empty-attention{ text-align:center; color:#7c8480; font-size:12.5px; padding:30px 10px; line-height:1.6; }
 
   /* card de assinaturas — visualmente é só mais um "cartão" na rolagem, igual às páginas do relatório */
   #report-root .report-sig-card{ width:100%; max-width:400px; background:#fff; border-radius:16px; padding:20px 18px; box-shadow:0 1px 3px rgba(0,0,0,0.08); }
@@ -560,7 +472,8 @@
   .prevplan-body b{color:var(--ink-900);font-weight:600;}
 </style>
 <link rel="stylesheet" href="css/fluxo.css">
-<script src="js/relatorio-tema.js"></script>
+<script src="js/relatorio.js"></script>
+<script src="js/fluxo-relatorio.js"></script>
 </head>
 <body>
 
@@ -686,7 +599,9 @@ const ICON = {
 };
 document.getElementById('icon-back').innerHTML = ICON.arrowLeft(15) + '<span>Voltar</span>';
 document.getElementById('icon-back').style.cursor = 'pointer';
-document.getElementById('icon-back').onclick = () => { window.location.href = 'index.html'; };
+const BACK_URL = (() => { const v = new URLSearchParams(location.search).get('voltar'); return 'index.html' + (v ? '#' + encodeURIComponent(v) : ''); })();
+const BACK_LABEL = (() => { const v = new URLSearchParams(location.search).get('voltar') || ''; return v.startsWith('visita/') ? 'Voltar para a visita' : v.startsWith('cliente/') ? 'Voltar para o cliente' : 'Voltar ao início'; })();
+document.getElementById('icon-back').onclick = () => { window.location.href = BACK_URL; };
 
 /* ---------- modelo de checklist aplicado na tela anterior (index.html) ---------- */
 (function applyActiveTemplateToHeader(){
@@ -1076,8 +991,8 @@ function renderPrevPlan(q){
   const head = `
     <button class="prevplan-row prevplan-toggle" data-q="${q.id}" aria-expanded="${q.prevPlanOpen}">
       <span class="prevplan-icon">${ICON.history(18)}</span>
-      <span class="prevplan-text"><p class="prevplan-title">Plano de ação anterior</p><p class="prevplan-sub">Checklist de ${PREVIOUS_CHECKLIST.date}</p></span>
-      <span class="pp-pill ${pp.status}">${PP_STATUS_LABEL[pp.status]}</span>
+      <span class="prevplan-text"><p class="prevplan-title">Plano de ação anterior</p><p class="prevplan-sub">Checklist de ${PREVIOUS_CHECKLIST.date}</p>
+        <span class="pp-pill ${pp.status}">${PP_STATUS_LABEL[pp.status]}</span></span>
       <span class="prevplan-chev">${q.prevPlanOpen ? ICON.chevronUp(16) : ICON.chevronDown(16)}</span>
     </button>`;
   if (!q.prevPlanOpen) return `<div class="prevplan-card">${head}</div>`;
@@ -1408,139 +1323,67 @@ function reportLoadingHtml(){
   `;
 }
 
-/* ---------- tela de revisão do checklist ---------- */
+/* =====================================================================
+   REVISÃO → PRÉVIA → FINALIZAÇÃO (desenho comum em js/fluxo-relatorio.js)
+   ===================================================================== */
+let generalObs = '';                                   // observação geral da aplicação (HU_F5.9)
+let ckTeam = AptReport.TEAM.filter(m => m.assina).map((m, i) => ({ ...m, on: i === 0 }));
+reportSignature.consultantName = AptReport.CONSULTORA.nome;
+let ckFinalDoc = null;
+/* veio do histórico para editar uma visita finalizada */
+const EDITING = (() => { const q = new URLSearchParams(location.search); return q.get('editar') ? { id:q.get('editar'), data:q.get('data'), hora:q.get('hora'), client:q.get('cliente') } : null; })();
+
+const clientName = () => (document.querySelector('.header-client')?.textContent || 'Estabelecimento').trim();
+const modelName = () => (document.getElementById('header-meta')?.textContent || 'Checklist').trim();
+const planOf = q => q.answer === 'NC' && q.planState === 'confirmed' && q.plan ? q.plan : null;
+
 function renderReview(){
   const root = document.getElementById('review-root');
   if (!reviewOpen){ root.innerHTML = ''; return; }
-
+  const keep = root.querySelector('.fr-body')?.scrollTop || 0;
   const total = questions.length;
-  const answeredCount = questions.filter(q => q.answer !== null).length;
-  const unansweredCount = total - answeredCount;
-  const ncCount = questions.filter(q => q.answer === 'NC').length;
-  const planCount = questions.filter(q => q.planState === 'confirmed' && q.plan).length;
+  const answered = questions.filter(q => q.answer !== null).length;
+  const pending = total - answered;
+  const nc = questions.filter(q => q.answer === 'NC');
+  const plans = nc.filter(planOf).length;
+  const noPlan = nc.length - plans;
   const groups = groupQuestionsByCategory(questions);
-
-  root.innerHTML = `
-    <div class="review-overlay">
-      <div class="review-header">
-        <div class="review-header-top">
-          <button class="review-back" id="review-back-btn">${ICON.arrowLeft(15)} Voltar</button>
-        </div>
-        <p class="review-title">Revisão do checklist</p>
-        <div class="review-stats">
-          <span class="review-stat">${total} ite${total === 1 ? 'm' : 'ns'}</span>
-          <span class="review-stat">${answeredCount} respondido${answeredCount === 1 ? '' : 's'}</span>
-          <span class="review-stat">${ncCount} não conforme${ncCount === 1 ? '' : 's'}</span>
-          <span class="review-stat">${planCount} plano${planCount === 1 ? '' : 's'} de ação</span>
-        </div>
-      </div>
-
-      <div class="review-body">
-        ${unansweredCount > 0 ? `
-          <div class="review-unanswered-banner">
-            <div class="banner-icon">${ICON.alert(18)}</div>
-            <div class="banner-text">
-              <p class="banner-title">${unansweredCount === 1 ? 'Atenção! 1 item ainda precisa ser respondido' : 'Atenção! ' + unansweredCount + ' itens ainda precisam ser respondidos'}</p>
-              <button class="banner-link" data-action="goto-first-unanswered">Ver itens pendentes</button>
-            </div>
-          </div>
-        ` : ''}
-
-        ${groups.map(group => `
-          ${categoryHeaderMarkup(group)}
-          ${group.items.map(q => renderReviewCard(q)).join('')}
-        `).join('')}
-      </div>
-
-      <div class="review-footer">
-        <button class="review-generate-btn" id="generate-report-btn">${ICON.download(15)} Gerar relatório</button>
-      </div>
-    </div>
-  `;
-
-  // cabeçalho da revisão: some ao rolar pra baixo, volta ao rolar pra cima
-  setupScrollAutoHide(root.querySelector('.review-body'), root.querySelector('.review-header'), 16);
-
-  document.getElementById('review-back-btn').onclick = () => { reviewOpen = false; renderReview(); };
-
-  document.querySelectorAll('.review-card').forEach(card => {
-    card.onclick = () => goToQuestionFromReview(card.dataset.q);
+  root.innerHTML = FR.review({
+    title: 'Revisão do checklist',
+    sub: `${clientName()} – ${modelName()}`,
+    editing: EDITING && EDITING.data,
+    stats: [{ v: total, l: 'itens' }, { v: answered, l: 'respondidos' }, { v: nc.length, l: 'não conformes' }, { v: plans, l: 'planos de ação' }],
+    banner: pending ? { title: FR.plural(pending, 'item sem resposta', 'itens sem resposta'), text: 'O relatório só é gerado com todos os itens respondidos.', action: 'Ir para o primeiro' } : null,
+    note: noPlan ? `${FR.plural(noPlan, 'item não conforme está', 'itens não conformes estão')} sem plano de ação. Dá para gerar o relatório assim mesmo.` : '',
+    sections: groups.map(g => ({
+      name: g.category,
+      meta: `${g.items.filter(q => q.answer !== null).length} de ${g.items.length} respondidos`,
+      rows: g.items.map(q => {
+        const p = planOf(q);
+        return { id: q.id, num: String(q.number), text: q.text, answer: q.answer, photos: q.photos, comment: q.commentSaved,
+          plan: p ? { what: p.savedWhatToFix || p.whatToFix, until: p.savedEndDate || p.endDate } : null,
+          missingPlan: q.answer === 'NC' && !p, prev: q.prevPlan ? q.prevPlan.status : null };
+      })
+    })),
+    extra: `<div class="rv-field"><h2>Observação geral</h2><p>Comentários que valem para a aplicação toda. Aparece no fim do relatório.</p>
+      <textarea id="ck-obs" placeholder="Escreva uma observação geral (opcional)">${FR.esc(generalObs)}</textarea></div>`,
+    cta: 'Gerar relatório'
   });
-
-  const bannerBtn = document.querySelector('[data-action="goto-first-unanswered"]');
-  if (bannerBtn){
-    bannerBtn.onclick = (e) => {
-      e.stopPropagation();
-      const firstUnanswered = questions.find(q => q.answer === null);
-      if (firstUnanswered) goToQuestionFromReview(firstUnanswered.id);
-    };
-  }
-
-  document.querySelectorAll('.review-card [data-action="open-plan-sheet"]').forEach(btn => {
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      reviewOpen = false;
-      openPlanSheet(btn.dataset.q);
-    };
-  });
-
-  // "Gerar relatório": primeiro checa se há itens pendentes de resposta.
-  const generateBtn = document.getElementById('generate-report-btn');
-  if (generateBtn){
-    generateBtn.onclick = () => {
-      const pending = questions.filter(q => q.answer === null);
-      if (pending.length > 0){
-        pendingModalOpen = true;
-        render();
-        return;
-      }
+  root.querySelector('.fr-body').scrollTop = keep;
+  root.querySelector('#ck-obs').oninput = e => { generalObs = e.target.value; };
+  root.onclick = e => {
+    const a = e.target.closest('[data-fr]'); if (!a) return;
+    const k = a.dataset.fr;
+    if (k === 'back'){ reviewOpen = false; renderReview(); }
+    else if (k === 'plan'){ e.stopPropagation(); const q = findQuestion(a.dataset.id); if (planOf(q)) openPlanSheet(q.id); else startPlanGeneration(q); }
+    else if (k === 'row') goToQuestionFromReview(a.dataset.id);
+    else if (k === 'banner'){ const f = questions.find(q => q.answer === null); if (f) goToQuestionFromReview(f.id); }
+    else if (k === 'generate'){
+      if (questions.some(q => q.answer === null)){ pendingModalOpen = true; renderPendingModal(); return; }
       startReportGeneration();
-    };
-  }
-}
-
-function renderReviewCard(q){
-  const answered = q.answer !== null;
-  const badgeHtml = !answered
-    ? `<span class="review-badge review-badge-none">Não respondido</span>`
-    : q.answer === 'C'
-      ? `<span class="review-badge review-badge-c">Conforme</span>`
-      : q.answer === 'NC'
-        ? `<span class="review-badge review-badge-nc">Não conforme</span>`
-        : `<span class="review-badge review-badge-na">Não aplicável</span>`;
-
-  const planHtml = q.answer === 'NC'
-    ? (q.planState === 'confirmed' && q.plan
-        ? `
-          <div class="plan-summary" style="margin-top:10px;">
-            <div class="plan-summary-icon">${ICON.planIcon(16)}</div>
-            <div class="plan-summary-text">
-              <p class="plan-summary-title">Plano de ação</p>
-              <p class="plan-summary-desc">${escapeHtml(q.plan.whatToFix)}</p>
-            </div>
-            <button class="plan-edit-link" data-q="${q.id}" data-action="open-plan-sheet">Editar</button>
-          </div>
-        `
-        : `<div class="review-plan-missing">Sem plano de ação criado</div>`
-      )
-    : '';
-
-  return `
-    <div class="review-card ${!answered ? 'review-card-unanswered' : ''}" data-q="${q.id}">
-      <div class="review-card-top">
-        <p class="review-q-text ${answered ? 'clamp' : ''}"><b>${q.number}.</b> ${escapeHtml(q.text)}</p>
-        ${badgeHtml}
-      </div>
-      ${q.photos.length ? `
-        <div class="review-photo-row">
-          ${q.photos.map(src => `<div class="review-photo-thumb" style="background-image:url('${src}')"></div>`).join('')}
-        </div>
-      ` : ''}
-      ${q.commentSaved ? `<p class="review-comment-text">${escapeHtml(q.commentSaved)}</p>` : ''}
-      ${q.prevPlan ? `<p class="review-comment-text" style="font-style:normal;display:flex;align-items:center;gap:8px;">Plano de ação anterior <span class="pp-pill ${q.prevPlan.status}">${PP_STATUS_LABEL[q.prevPlan.status]}</span></p>` : ''}
-      ${planHtml}
-    </div>
-  `;
+    }
+  };
+  root.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-fr="row"]')) e.target.click(); };
 }
 
 function goToQuestionFromReview(qId){
@@ -1552,713 +1395,140 @@ function goToQuestionFromReview(qId){
   }, 50);
 }
 
-/* =====================================================================
-   MODAL DE ITENS PENDENTES
-   Aparece ao clicar "Gerar relatório" se ainda houver itens sem resposta.
-   ===================================================================== */
+/* itens sem resposta: cada um é resolvido no próprio item (HU_F5.5/RN_03, sem "marcar todos") */
 function renderPendingModal(){
   const root = document.getElementById('pending-modal-root');
-  if (!pendingModalOpen){ root.innerHTML = ''; return; }
-
   const pending = questions.filter(q => q.answer === null);
-  if (pending.length === 0){ pendingModalOpen = false; root.innerHTML = ''; return; }
-
-  root.innerHTML = `
-    <div class="pending-overlay">
-      <div class="pending-card">
-        <p class="modal-title">${pending.length} ite${pending.length === 1 ? 'm' : 'ns'} pendente${pending.length === 1 ? '' : 's'}</p>
-        <p class="modal-text">Você ainda não respondeu todos os itens do checklist. Escolha como quer continuar antes de gerar o relatório.</p>
-        <div class="pending-list-wrap">
-          ${pending.map(q => `
-            <div class="pending-list-item"><b>${q.number}.</b> ${escapeHtml(q.text)}</div>
-          `).join('')}
-        </div>
-        <div class="pending-actions">
-          <button class="pending-na-btn" id="pending-na-btn">Marcar pendentes como Não se aplica</button>
-          <button class="pending-fill-btn" id="pending-fill-btn">${ICON.arrowLeft(14)} Voltar e preencher</button>
-        </div>
-      </div>
-    </div>
-  `;
-
-  document.getElementById('pending-fill-btn').onclick = () => {
-    pendingModalOpen = false;
-    reviewOpen = false;
-    render();
-    setTimeout(() => {
-      const firstUnanswered = questions.find(q => q.answer === null);
-      if (firstUnanswered){
-        const el = document.getElementById(`q-${firstUnanswered.id}`);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 60);
-  };
-
-  document.getElementById('pending-na-btn').onclick = () => {
-    questions.forEach(q => { if (q.answer === null) q.answer = 'NA'; });
-    startReportGeneration();
+  if (!pendingModalOpen || !pending.length){ pendingModalOpen = false; root.innerHTML = ''; return; }
+  root.innerHTML = FR.confirm({
+    title: FR.plural(pending.length, 'item ainda sem resposta', 'itens ainda sem resposta'),
+    text: 'Responda cada um no checklist para gerar o relatório.',
+    list: pending.map(q => `${q.number}. ${q.text}`),
+    cancel: 'Voltar à revisão', ok: 'Ir para o primeiro'
+  });
+  root.onclick = e => {
+    const a = e.target.closest('[data-fr]');
+    if (!a && !e.target.classList.contains('fr-modal-ov')) return;
+    pendingModalOpen = false; renderPendingModal();
+    if (a && a.dataset.fr === 'm-ok') goToQuestionFromReview(pending[0].id);
   };
 }
 
-/* =====================================================================
-   GERAÇÃO DA PRÉVIA DO RELATÓRIO
-   ===================================================================== */
 function startReportGeneration(){
   pendingModalOpen = false;
+  reportPageToggles = { cover: true, attention: true, checklist: true };
+  reportPreviewOpen = true;
   reviewOpen = false;
-  reportGenerating = true;
-  reportPageToggles = { cover: true, attention: true, checklist: true }; // pré-selecionado a cada nova prévia
   render();
-  setTimeout(() => {
-    reportGenerating = false;
-    reportPreviewOpen = true;
-    render();
-  }, 1100);
 }
 
-function computeReportData(){
-  const total = questions.length;
-  const conforme = questions.filter(q => q.answer === 'C').length;
-  const naoConforme = questions.filter(q => q.answer === 'NC').length;
-  const naoAplica = questions.filter(q => q.answer === 'NA').length;
-  const denom = total - naoAplica;
-  const conformidadePct = denom > 0 ? Math.round((conforme / denom) * 100) : 0;
-
-  const pieTotal = (conforme + naoConforme + naoAplica) || 1;
-  const pieC = Math.round((conforme / pieTotal) * 100);
-  const pieNC = Math.round((naoConforme / pieTotal) * 100);
-  const pieNA = Math.max(0, 100 - pieC - pieNC);
-
+/* dados do relatório no formato do js/relatorio.js */
+function reportDoc(){
+  const n = AptReport.now();
   const groups = groupQuestionsByCategory(questions);
-  const categoryStats = groups.map(g => {
-    const gTotal = g.items.length;
-    const gC = g.items.filter(q => q.answer === 'C').length;
-    const gNA = g.items.filter(q => q.answer === 'NA').length;
-    const gDenom = gTotal - gNA;
-    const pct = gDenom > 0 ? Math.round((gC / gDenom) * 100) : 0;
-    return { category: g.category, pct };
-  });
-
-  return { total, conforme, naoConforme, naoAplica, conformidadePct, pieC, pieNC, pieNA, groups, categoryStats };
+  return {
+    kind: 'checklist', cliente: clientName(), modelo: modelName(),
+    data: EDITING ? EDITING.data : n.data, hora: EDITING ? EDITING.hora : `${n.hora}`, gerado: `${n.data} às ${n.hora}`,
+    consultora: { ...AptReport.CONSULTORA, nome: reportSignature.consultantName || AptReport.CONSULTORA.nome },
+    signers: ckTeam.filter(m => m.on),
+    pages: { resumo: reportPageToggles.cover, atencao: reportPageToggles.attention, completo: reportPageToggles.checklist },
+    obs: generalObs,
+    topics: groups.map(g => ({ name: g.category, items: g.items.map(q => {
+      const p = planOf(q);
+      return { n: String(q.number), q: q.text, a: q.answer || 'NA', cm: q.answer === 'NC' ? q.commentSaved : '', photos: q.answer === 'NC' ? q.photos : [],
+        fix: p ? { what: p.savedWhatToFix || p.whatToFix, how: p.savedHowToFix || p.howToFix, who: responsibleLabel(p.savedResponsible || p.responsible),
+                   from: p.savedStartDate || p.startDate, until: p.savedEndDate || p.endDate } : null };
+    }) }))
+  };
 }
 
-// checkbox "Incluir no PDF" que fica no canto de cada página opcional da prévia
-function pageToggleMarkup(key){
-  const checked = reportPageToggles[key];
-  return `
-    <button class="r-page-toggle ${checked ? 'checked' : ''}" data-page="${key}" aria-pressed="${checked}">
-      <span class="r-page-toggle-box">${checked ? ICON.ok24() : ''}</span>
-      <span class="r-page-toggle-label">Incluir no PDF</span>
-    </button>
-  `;
-}
-
-// gera o SVG da pizza a partir das 3 porcentagens (conforme / não conforme / não aplica)
-function buildPieSvg(pieC, pieNC, pieNA){
-  const cx = 60, cy = 60, r = 50;
-  function toXY(angleDeg){
-    const rad = angleDeg * Math.PI / 180;
-    return { x: cx + r * Math.sin(rad), y: cy - r * Math.cos(rad) };
-  }
-  function slice(startA, endA){
-    if (endA - startA <= 0.5) return '';
-    const s = toXY(startA), e = toXY(endA);
-    const largeArc = (endA - startA) > 180 ? 1 : 0;
-    return `M${cx},${cy} L${s.x.toFixed(2)},${s.y.toFixed(2)} A${r},${r} 0 ${largeArc},1 ${e.x.toFixed(2)},${e.y.toFixed(2)} Z`;
-  }
-  const a1 = pieC * 3.6;
-  const a2 = a1 + pieNC * 3.6;
-  const pC = slice(0, a1);
-  const pNC = slice(a1, a2);
-  const pNA = slice(a2, 360);
-  return `
-    <svg width="150" height="150" viewBox="0 0 120 120">
-      ${pC ? `<path d="${pC}" fill="#1D9E75"/>` : ''}
-      ${pNC ? `<path d="${pNC}" fill="#c0392b"/>` : ''}
-      ${pNA ? `<path d="${pNA}" fill="#c7ccc8"/>` : ''}
-      ${!pC && !pNC && !pNA ? `<circle cx="60" cy="60" r="50" fill="#e4e6e2"/>` : ''}
-    </svg>
-  `;
-}
-
-// re-renderiza a prévia sem jogar a rolagem de volta pro topo — como render()
-// recria o innerHTML do zero, o scrollTop se perde se não guardarmos e restaurarmos manualmente.
-function rerenderReportPreviewKeepScroll(){
-  const scrollEl = document.querySelector('#report-root .report-pages');
-  const scrollTop = scrollEl ? scrollEl.scrollTop : 0;
-  const wasHidden = !!document.querySelector('#report-root .report-topbar.hidden');
-  renderReportPreview();
-  const newScrollEl = document.querySelector('#report-root .report-pages');
-  if (newScrollEl) newScrollEl.scrollTop = scrollTop;
-  // mantém o cabeçalho escondido se ele já estava escondido antes de redesenhar
-  const topbar = document.querySelector('#report-root .report-topbar');
-  if (topbar && wasHidden) topbar.classList.add('hidden');
-}
-
-/* =====================================================================
-   RELATÓRIO ESTÁTICO — gerado ao finalizar a visita, sem campos editáveis.
-   Abre numa aba nova pra ela imprimir/salvar como PDF ou compartilhar a aba.
-   ===================================================================== */
-function buildStandaloneReportHtml(){
-  const data = computeReportData();
-  const clientName = (document.querySelector('.header-client')?.textContent || 'Estabelecimento').trim();
-  const checklistName = (document.getElementById('header-meta')?.textContent || 'Checklist').trim();
-  const visitDate = todayDisplay();
-  const genDateTime = nowDisplay();
-
-  const ncItemsByCategory = data.groups
-    .map(g => ({ category: g.category, items: g.items.filter(q => q.answer === 'NC') }))
-    .filter(g => g.items.length > 0);
-
-  const statusIconMap = { C: ICON.ok24(), NC: ICON.nc24(), NA: ICON.na24() };
-  const statusClassMap = { C: 'ok', NC: 'nc', NA: 'na' };
-
-  const page1 = `
-    <div class="r-page">
-      <div class="r-topband">
-        <div>
-          <div class="r-clogo" aria-label="Logo da consultora">${consultantLogoMarkup()}</div><p class="r-consult-name">${escapeHtml(reportSignature.consultantName || 'Rayane Araújo')}</p>
-          <p class="r-consult-sub">Consultoria em Segurança Alimentar</p>
-        </div>
-      </div>
-      <p class="r-eyebrow">Relatório de inspeção técnica</p>
-      <h1 class="r-title">${escapeHtml(checklistName)}<br>${escapeHtml(clientName)}</h1>
-      <div class="r-meta-grid">
-        <div class="r-meta-item"><p class="k">Cliente</p><p class="v">${escapeHtml(clientName)}</p></div>
-        <div class="r-meta-item"><p class="k">Data da visita</p><p class="v r-num">${visitDate}</p></div>
-        <div class="r-meta-item"><p class="k">Responsável técnico</p><p class="v">${escapeHtml(reportSignature.consultantName || 'Rayane Araújo')}</p></div>
-      </div>
-      <div class="r-summary">
-        <div class="r-summary-card tot"><span class="num r-num">${data.total}</span><p class="lbl">Itens</p></div>
-        <div class="r-summary-card ok"><span class="num r-num">${data.conforme}</span><p class="lbl">Conforme</p></div>
-        <div class="r-summary-card nc"><span class="num r-num">${data.naoConforme}</span><p class="lbl">Não conf.</p></div>
-        <div class="r-summary-card pct"><span class="num r-num">${data.conformidadePct}%</span><p class="lbl">Conformid.</p></div>
-      </div>
-      <div class="r-chart-box">
-        <h4>Distribuição das respostas</h4>
-        <div class="r-pie-row">
-          ${buildPieSvg(data.pieC, data.pieNC, data.pieNA)}
-          <div class="r-pie-legend">
-            <div class="r-pie-legend-item"><span class="dot" style="background:#1D9E75;"></span> Conforme <b class="r-num">${data.pieC}%</b></div>
-            <div class="r-pie-legend-item"><span class="dot" style="background:#c0392b;"></span> Não conforme <b class="r-num">${data.pieNC}%</b></div>
-            <div class="r-pie-legend-item"><span class="dot" style="background:#c7ccc8;"></span> Não se aplica <b class="r-num">${data.pieNA}%</b></div>
-          </div>
-        </div>
-      </div>
-      <div class="r-chart-box" style="margin-bottom:0;">
-        <h4>Conformidade por tópico</h4>
-        <div class="r-bar-list">
-          ${data.categoryStats.map(c => `
-            <div class="r-bar-row">
-              <div class="r-bar-head"><p class="cat-label">${escapeHtml(c.category)}</p><span class="bar-pct r-num">${c.pct}%</span></div>
-              <div class="r-bar-track"><div class="r-bar-fill" style="width:${c.pct}%;"></div></div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-      <div class="r-footer">
-        <span class="r-footer-tag">Documento gerado em <span class="r-num">${genDateTime}</span></span>
-        <span class="r-footer-tag">gerado com <b>aptta</b></span>
-      </div>
-    </div>
-  `;
-
-  const page2 = ncItemsByCategory.length === 0 ? '' : `
-    <div class="r-page">
-      <h2 class="r-section-title">Não conformidades e planos de ação</h2>
-      ${attentionPlansMarkup(ncItemsByCategory)}
-    </div>
-  `;
-
-  const page3 = `
-    <div class="r-page">
-      <h2 class="r-section-title">Checklist completo</h2>
-      <p class="r-intro">Registro completo dos itens avaliados nesta vistoria, para fins de acompanhamento e histórico.</p>
-      <div class="r-check-legend">
-        <div class="r-check-legend-item"><span class="r-check-status ok legend-size">${ICON.ok24()}</span> Conforme</div>
-        <div class="r-check-legend-item"><span class="r-check-status nc legend-size">${ICON.nc24()}</span> Não conforme</div>
-        <div class="r-check-legend-item"><span class="r-check-status na legend-size">${ICON.na24()}</span> Não se aplica</div>
-      </div>
-      ${data.groups.map(g => `
-        <div class="r-category-title">${escapeHtml(g.category)}</div>
-        ${g.items.map(q => `
-          <div class="r-check-row">
-            <p class="r-check-row-text">${escapeHtml(q.text)}</p>
-            <span class="r-check-status ${statusClassMap[q.answer] || 'na'}">${statusIconMap[q.answer] || ICON.na24()}</span>
-          </div>
-        `).join('')}
-      `).join('')}
-    </div>
-  `;
-
-  const page4 = `
-    <div class="r-page">
-      <h2 class="r-section-title">Assinaturas</h2>
-      <div class="r-sig-block" style="margin-top:0;">
-        <p class="r-sig-heading">Assinatura da consultora</p>
-        <div class="r-sig-preview">${escapeHtml(reportSignature.consultantName) || '&nbsp;'}</div>
-        <p class="r-sig-role">Consultora responsável</p>
-      </div>
-      ${reportSignature.includeClient ? `
-        <div class="r-sig-block">
-          <p class="r-sig-heading">Assinatura do responsável pelo estabelecimento</p>
-          <div class="r-sig-blank-line"></div>
-          <p class="r-sig-printed-name ${reportSignature.clientName ? '' : 'placeholder'}">${reportSignature.clientName ? escapeHtml(reportSignature.clientName) : 'Nome não informado'}</p>
-          <p class="r-sig-role">Responsável pelo estabelecimento — espaço reservado para assinatura externa</p>
-        </div>
-      ` : ''}
-      <div class="r-footer">
-        <span class="r-footer-tag">Documento gerado automaticamente em <span class="r-num">${genDateTime}</span></span>
-        <span class="r-footer-tag">Gerado com <b>aptta</b></span>
-      </div>
-    </div>
-  `;
-
-  return `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=1100">
-<title>Relatório — ${escapeHtml(clientName)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-  *{ box-sizing:border-box; }
-  body{ margin:0; background:#eeeeec; font-family:'Open Sans',sans-serif; color:#181b19; display:flex; flex-direction:column; align-items:center; padding:28px 12px 90px; }
-  .r-num{ font-family:'Open Sans',sans-serif; font-weight:800; font-variant-numeric:lining-nums tabular-nums; }
-  .print-btn{ position:fixed; right:20px; bottom:20px; z-index:10; display:flex; align-items:center; gap:8px; background:#0F6E56; color:#fff; border:none; cursor:pointer; font-family:'Open Sans',sans-serif; font-size:13px; font-weight:700; padding:13px 20px; border-radius:999px; }
-  @media print{
-    .print-btn{ display:none !important; }
-    body{ background:#fff; padding:0; }
-    .r-page{ box-shadow:none !important; margin:0 auto !important; padding:14px 18px !important; max-width:100% !important; page-break-after:always; }
-    @page{ size:A4; margin:9mm; }
-  }
-
-  .r-page{ width:100%; max-width:760px; background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,0.10); padding:36px 44px; margin-bottom:16px; position:relative; }
-  .r-topband{ display:flex; align-items:center; justify-content:space-between; }
-  .r-consult-name{ font-size:11.5px; font-weight:700; color:#181b19; margin:0; }
-  .r-consult-sub{ font-size:10px; color:#7c8480; margin:2px 0 0; }
-  .r-eyebrow{ font-size:10.5px; font-weight:700; letter-spacing:1px; color:#1D9E75; margin:24px 0 10px; }
-  .r-title{ font-family:'Playfair Display',serif; font-size:27px; font-weight:600; line-height:1.24; margin:0 0 22px; color:#181b19; }
-  .r-meta-grid{ display:flex; flex-wrap:wrap; gap:16px 28px; margin-bottom:22px; }
-  .r-meta-item .k{ font-size:10px; color:#7c8480; font-weight:600; margin:0 0 3px; }
-  .r-meta-item .v{ font-size:12px; font-weight:700; color:#181b19; margin:0; }
-  .r-summary{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
-  .r-summary-card{ flex:1; min-width:68px; border:1px solid #e4e6e2; border-radius:12px; padding:14px 6px; text-align:center; }
-  .r-summary-card .num{ font-size:20px; margin:0 0 3px; display:block; }
-  .r-summary-card .lbl{ font-size:9.5px; color:#7c8480; font-weight:600; }
-  .r-summary-card.tot .num{ color:#181b19; }
-  .r-summary-card.ok .num{ color:#1D9E75; }
-  .r-summary-card.nc .num{ color:#c0392b; }
-  .r-summary-card.pct{ background:#0F6E56; border-color:#0F6E56; }
-  .r-summary-card.pct .num{ color:#fff; }
-  .r-summary-card.pct .lbl{ color:rgba(255,255,255,0.75); }
-  .r-chart-box{ border:1px solid #e4e6e2; border-radius:12px; padding:16px; margin-bottom:14px; }
-  .r-chart-box h4{ font-size:11px; letter-spacing:.2px; color:#181b19; font-weight:700; margin:0 0 14px; }
-  .r-pie-row{ display:flex; flex-direction:column; align-items:center; gap:14px; }
-  .r-pie-legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:7px 14px; }
-  .r-pie-legend-item{ display:flex; align-items:center; gap:6px; font-size:10.5px; color:#4d534f; font-weight:600; white-space:nowrap; }
-  .r-pie-legend-item .dot{ width:8px; height:8px; border-radius:2px; flex-shrink:0; }
-  .r-pie-legend-item b{ color:#181b19; font-weight:800; margin-left:2px; }
-  .r-bar-list{ display:flex; flex-direction:column; gap:11px; }
-  .r-bar-row{ display:flex; flex-direction:column; gap:5px; }
-  .r-bar-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
-  .r-bar-head .cat-label{ font-size:11px; font-weight:600; color:#181b19; line-height:1.25; margin:0; }
-  .r-bar-head .bar-pct{ font-size:11px; font-weight:800; color:#181b19; flex-shrink:0; }
-  .r-bar-track{ width:100%; height:6px; border-radius:3px; background:#e4e6e2; overflow:hidden; }
-  .r-bar-fill{ height:100%; border-radius:3px; background:#1D9E75; }
-  .r-footer{ margin-top:20px; padding-top:14px; border-top:1px solid #e4e6e2; display:flex; flex-direction:column; gap:4px; }
-  .r-footer-tag{ font-size:9px; color:#7c8480; letter-spacing:.3px; }
-  .r-footer-tag b{ color:#181b19; font-weight:700; }
-  .r-section-title{ font-family:'Playfair Display',serif; font-size:19px; font-weight:600; margin:0 0 18px; color:#181b19; }
-  .r-category-title{ font-family:'Playfair Display',serif; font-size:13px; font-weight:600; color:#181b19; margin:26px 0 14px; display:flex; align-items:center; gap:8px; }
-  .r-category-title:first-of-type{ margin-top:0; }
-  .r-category-title::after{ content:''; flex:1; height:1px; background:#e4e6e2; }
-  .r-intro{ font-size:12px; color:#4d534f; line-height:1.6; margin:0 0 20px; }
-  .r-item{ padding:18px 0 4px; }
-  .r-item + .r-item{ border-top:1px solid #e4e6e2; padding-top:18px; }
-  .r-item-text{ font-size:12px; line-height:1.55; margin:0; color:#181b19; font-weight:500; }
-  .r-nc-label{ font-size:9.5px; font-weight:700; color:#c0392b; text-transform:uppercase; letter-spacing:.4px; margin:0 0 5px; }
-  .r-item-comment{ font-size:11px; font-style:italic; color:#4d534f; margin:12px 0 0; padding-left:10px; border-left:2px solid #e4e6e2; }
-  .r-item-photos{ display:flex; gap:7px; margin-top:12px; flex-wrap:wrap; }
-  .r-item-photos .ph{ width:52px; height:52px; border-radius:8px; background-size:cover; background-position:center; border:1px solid #e4e6e2; flex-shrink:0; }
-  .r-plan-box{ margin-top:14px; padding-top:14px; border-top:1px solid #e4e6e2; display:flex; gap:10px; }
-  .r-plan-rail{ width:3px; border-radius:2px; background:#1D9E75; flex-shrink:0; }
-  .r-plan-content{ flex:1; min-width:0; }
-  .r-plan-label{ font-size:9.5px; font-weight:700; color:#0F6E56; text-transform:uppercase; letter-spacing:.4px; margin:0 0 9px; }
-  .r-plan-row{ font-size:11px; margin-bottom:8px; line-height:1.5; color:#4d534f; }
-  .r-plan-row:last-child{ margin-bottom:0; }
-  .r-plan-row .lbl{ font-weight:700; color:#181b19; }
-  .r-plan-dates-row{ display:flex; gap:22px; margin-top:11px; flex-wrap:wrap; }
-  .r-check-legend{ display:flex; gap:16px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid #e4e6e2; flex-wrap:wrap; }
-  .r-check-legend-item{ display:flex; align-items:center; gap:6px; font-size:10px; color:#4d534f; font-weight:600; }
-  .r-check-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid #e4e6e2; }
-  .r-check-row:last-child{ border-bottom:none; }
-  .r-check-row-text{ font-size:11px; line-height:1.5; color:#181b19; margin:0; flex:1; }
-  .r-check-status{ width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  .r-check-status.ok{ background:#1D9E75; }
-  .r-check-status.nc{ background:#c0392b; }
-  .r-check-status.na{ background:#7c8480; }
-  .r-check-status.legend-size{ width:14px; height:14px; }
-  .r-sig-block{ margin-top:16px; }
-  .r-sig-block + .r-sig-block{ margin-top:22px; padding-top:18px; border-top:1px solid #e4e6e2; }
-  .r-sig-heading{ font-size:11px; font-weight:700; color:#181b19; margin:0 0 10px; }
-  .r-sig-preview{ font-family:'Playfair Display',serif; font-style:italic; font-size:17px; color:#181b19; border-bottom:1px solid #c7ccc8; padding-bottom:5px; margin-bottom:8px; min-height:22px; }
-  .r-sig-blank-line{ height:36px; border-bottom:1px solid #c7ccc8; margin-bottom:8px; }
-  .r-sig-printed-name{ font-size:12.5px; font-weight:700; color:#181b19; margin:0 0 10px; }
-  .r-sig-printed-name.placeholder{ color:#7c8480; font-weight:600; font-style:italic; }
-  .r-sig-role{ font-size:10px; color:#7c8480; margin:0; }
-  ${window.REPORT_THEME_CSS||''}
-</style>
-</head>
-<body>
-  ${reportPageToggles.cover ? page1 : ''}
-  ${reportPageToggles.attention ? page2 : ''}
-  ${reportPageToggles.checklist ? page3 : ''}
-  ${page4}
-  <button class="print-btn" onclick="window.print()">Salvar como PDF</button>
-  <script>
-    // abre direto no diálogo nativo de impressão/compartilhamento — ela não precisa
-    // clicar em nada antes; o botão flutuante fica só como forma de acionar de novo.
-    window.addEventListener('load', () => { setTimeout(() => { window.print(); }, 350); });
-  <\/script>
-</body>
-</html>`;
-}
-
-
-/* Relatório: não conformidades por tópico — cada uma com a pergunta, as fotos, a observação e o plano.
-   Fica completo sozinho, para quem entrega só essa parte ao cliente. */
-function attentionPlansMarkup(groups){
-  const total = groups.reduce((a, g) => a + g.items.length, 0);
-  return `<p class="r-intro">${total === 1 ? 'O item que ficou' : 'Os ' + total + ' itens que ficaram'} fora de conformidade nesta vistoria, com as fotos do que foi encontrado e o plano para corrigir.</p>` +
-  groups.map(g => `
-    <div class="r-category-title">${escapeHtml(g.category)}</div>
-    ${g.items.map(q => {
-      const hasPlan = q.planState === 'confirmed' && q.plan;
-      return `<div class="r-find">
-        <p class="r-find-q"><span class="r-find-tag">Não conforme</span>${escapeHtml(q.text)}</p>
-        ${q.photos.length ? `<div class="r-find-photos">${q.photos.map(src => `<div class="ph" style="background-image:url('${src}')"></div>`).join('')}</div>` : ''}
-        ${q.commentSaved ? `<p class="r-find-note"><b>Observação:</b> ${escapeHtml(q.commentSaved)}</p>` : ''}
-        ${hasPlan ? `<div class="r-plan-box"><div class="r-plan-content">
-          <p class="r-plan-label">Plano de ação</p>
-          <p class="r-plan-row"><span class="lbl">O que deve ser corrigido:</span> ${escapeHtml(q.plan.whatToFix)}</p>
-          <p class="r-plan-row"><span class="lbl">Como será corrigido:</span> ${escapeHtml(q.plan.howToFix)}</p>
-          <p class="r-plan-row"><span class="lbl">Responsável:</span> ${responsibleLabel(q.plan.savedResponsible || q.plan.responsible)}</p>
-          <div class="r-plan-dates-row">
-            <p class="r-plan-row"><span class="lbl">Início:</span> <span class="r-num">${escapeHtml(q.plan.savedStartDate || q.plan.startDate || '—')}</span></p>
-            <p class="r-plan-row"><span class="lbl">Conclusão:</span> <span class="r-num">${escapeHtml(q.plan.savedEndDate || q.plan.endDate || '—')}</span></p>
-          </div>
-        </div></div>` : `<p class="r-find-noplan">Sem plano de ação definido para este item.</p>`}
-      </div>`;
-    }).join('')}`).join('');
-}
-function consultantLogoMarkup(){
-  let logo = ''; try{ logo = localStorage.getItem('apttaConsultoraLogo') || ''; }catch(e){}
-  const name = (reportSignature && reportSignature.consultantName) || 'Rayane Araújo';
-  return logo ? `<img src="${logo}" alt="">` : name.split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
-}
 function renderReportPreview(){
   const root = document.getElementById('report-root');
-  if (reportGenerating){
-    root.innerHTML = `
-      <div class="report-shell" style="align-items:center; justify-content:center;">
-        <div class="report-loading">
-          <div class="spinner-lg"></div>
-          <p>Gerando relatório...</p>
-        </div>
-      </div>
-    `;
-    return;
-  }
   if (!reportPreviewOpen){ root.innerHTML = ''; return; }
-
-  const data = computeReportData();
-  const clientName = (document.querySelector('.header-client')?.textContent || 'Estabelecimento').trim();
-  const checklistName = (document.getElementById('header-meta')?.textContent || 'Checklist').trim();
-  const visitDate = todayDisplay();
-  const genDateTime = nowDisplay();
-
-  const ncItemsByCategory = data.groups
-    .map(g => ({ category: g.category, items: g.items.filter(q => q.answer === 'NC') }))
-    .filter(g => g.items.length > 0);
-
-  // ---------- PÁGINA 1: capa / resumo ----------
-  const page1 = `
-    <div class="r-page ${reportPageToggles.cover ? '' : 'r-page-excluded'}" id="r-page-cover">
-      ${pageToggleMarkup('cover')}
-      <div class="r-topband">
-        <div>
-          <div class="r-clogo" aria-label="Logo da consultora">${consultantLogoMarkup()}</div><p class="r-consult-name">Rayane Araújo</p>
-          <p class="r-consult-sub">Consultoria em Segurança Alimentar</p>
-        </div>
-      </div>
-
-      <p class="r-eyebrow">Relatório de inspeção técnica</p>
-      <h1 class="r-title">${escapeHtml(checklistName)}<br>${escapeHtml(clientName)}</h1>
-
-      <div class="r-meta-grid">
-        <div class="r-meta-item"><p class="k">Cliente</p><p class="v">${escapeHtml(clientName)}</p></div>
-        <div class="r-meta-item"><p class="k">Data da visita</p><p class="v r-num">${visitDate}</p></div>
-        <div class="r-meta-item"><p class="k">Responsável técnico</p><p class="v">Rayane Araújo</p></div>
-      </div>
-
-      <div class="r-summary">
-        <div class="r-summary-card tot"><span class="num r-num">${data.total}</span><p class="lbl">Itens</p></div>
-        <div class="r-summary-card ok"><span class="num r-num">${data.conforme}</span><p class="lbl">Conforme</p></div>
-        <div class="r-summary-card nc"><span class="num r-num">${data.naoConforme}</span><p class="lbl">Não conf.</p></div>
-        <div class="r-summary-card pct"><span class="num r-num">${data.conformidadePct}%</span><p class="lbl">Conformid.</p></div>
-      </div>
-
-      <div class="r-chart-box">
-        <h4>Distribuição das respostas</h4>
-        <div class="r-pie-row">
-          ${buildPieSvg(data.pieC, data.pieNC, data.pieNA)}
-          <div class="r-pie-legend">
-            <div class="r-pie-legend-item"><span class="dot" style="background:#1D9E75;"></span> Conforme <b class="r-num">${data.pieC}%</b></div>
-            <div class="r-pie-legend-item"><span class="dot" style="background:#c0392b;"></span> Não conforme <b class="r-num">${data.pieNC}%</b></div>
-            <div class="r-pie-legend-item"><span class="dot" style="background:#c7ccc8;"></span> Não se aplica <b class="r-num">${data.pieNA}%</b></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="r-chart-box" style="margin-bottom:0;">
-        <h4>Conformidade por tópico</h4>
-        <div class="r-bar-list">
-          ${data.categoryStats.map(c => `
-            <div class="r-bar-row">
-              <div class="r-bar-head">
-                <p class="cat-label">${escapeHtml(c.category)}</p>
-                <span class="bar-pct r-num">${c.pct}%</span>
-              </div>
-              <div class="r-bar-track"><div class="r-bar-fill" style="width:${c.pct}%;"></div></div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="r-footer">
-        <span class="r-footer-tag">Documento gerado em <span class="r-num">${genDateTime}</span></span>
-        <span class="r-footer-tag">gerado com <b>aptta</b></span>
-      </div>
-    </div>
-  `;
-
-  // ---------- PÁGINA 2: pontos de atenção (só se houver não conformes) ----------
-  const page2 = ncItemsByCategory.length === 0 ? '' : `
-    <div class="r-page ${reportPageToggles.attention ? '' : 'r-page-excluded'}" id="r-page-attention">
-      ${pageToggleMarkup('attention')}
-      <h2 class="r-section-title">Não conformidades e planos de ação</h2>
-      ${attentionPlansMarkup(ncItemsByCategory)}
-    </div>
-  `;
-
-  // ---------- PÁGINA 3: checklist completo + assinaturas ----------
-  const statusIconMap = { C: ICON.ok24(), NC: ICON.nc24(), NA: ICON.na24() };
-  const statusClassMap = { C: 'ok', NC: 'nc', NA: 'na' };
-
-  const page3 = `
-    <div class="r-page ${reportPageToggles.checklist ? '' : 'r-page-excluded'}" id="r-page-checklist">
-      ${pageToggleMarkup('checklist')}
-      <h2 class="r-section-title">Checklist completo</h2>
-      <p class="r-intro">Registro completo dos itens avaliados nesta vistoria, para fins de acompanhamento e histórico.</p>
-      <div class="r-check-legend">
-        <div class="r-check-legend-item"><span class="r-check-status ok legend-size">${ICON.ok24()}</span> Conforme</div>
-        <div class="r-check-legend-item"><span class="r-check-status nc legend-size">${ICON.nc24()}</span> Não conforme</div>
-        <div class="r-check-legend-item"><span class="r-check-status na legend-size">${ICON.na24()}</span> Não se aplica</div>
-      </div>
-
-      ${data.groups.map(g => `
-        <div class="r-category-title">${escapeHtml(g.category)}</div>
-        ${g.items.map(q => `
-          <div class="r-check-row">
-            <p class="r-check-row-text">${escapeHtml(q.text)}</p>
-            <span class="r-check-status ${statusClassMap[q.answer] || 'na'}">${statusIconMap[q.answer] || ICON.na24()}</span>
-          </div>
-        `).join('')}
-      `).join('')}
-
-      <div class="r-footer">
-        <span class="r-footer-tag">Documento gerado automaticamente em <span class="r-num">${genDateTime}</span></span>
-        <span class="r-footer-tag">Gerado com <b>aptta</b></span>
-      </div>
-    </div>
-  `;
-
-  // ---------- card de assinaturas: fora da "caixa do PDF", editável antes de finalizar ----------
-  const signatureCard = `
-    <div class="report-sig-card">
-      <p class="report-sig-card-title">Assinaturas</p>
-      <p class="report-sig-card-sub">Esta é a área de assinatura do relatório. Confira os nomes antes de finalizar a visita.</p>
-
-      <div class="r-sig-block" style="margin-top:0;">
-        <p class="r-sig-heading">Assinatura da consultora</p>
-        <div class="r-sig-preview" id="consultant-sig-preview">${escapeHtml(reportSignature.consultantName) || '&nbsp;'}</div>
-        <input type="text" class="r-sig-input" id="consultant-sig-input" value="${escapeHtml(reportSignature.consultantName)}" placeholder="Nome da consultora">
-        <p class="r-sig-role">Consultora responsável</p>
-      </div>
-
-      <div class="r-sig-block">
-        <p class="r-sig-heading">Assinatura do responsável pelo estabelecimento</p>
-        <div class="r-sig-toggle-row">
-          <button class="r-sig-toggle-btn ${!reportSignature.includeClient ? 'selected' : ''}" id="sig-toggle-no" data-val="no">Não incluir</button>
-          <button class="r-sig-toggle-btn ${reportSignature.includeClient ? 'selected' : ''}" id="sig-toggle-yes" data-val="yes">Incluir assinatura</button>
-        </div>
-        ${reportSignature.includeClient ? `
-          <p style="font-size:11px; color:#7c8480; line-height:1.5; margin:2px 0 14px;">Isto só reserva um espaço em branco no PDF, com o nome impresso abaixo, para uma assinatura feita depois fora do app (ex: ClickSign, gov.br).</p>
-          <div class="r-sig-blank-line"></div>
-          <p class="r-sig-printed-name ${reportSignature.clientName ? '' : 'placeholder'}" id="client-sig-printed-name">${reportSignature.clientName ? escapeHtml(reportSignature.clientName) : 'Nome não informado'}</p>
-          <input type="text" class="r-sig-input" id="client-sig-input" value="${escapeHtml(reportSignature.clientName)}" placeholder="Nome do responsável pelo estabelecimento">
-          <p class="r-sig-role">Responsável pelo estabelecimento</p>
-        ` : ''}
-      </div>
-    </div>
-  `;
-
-  root.innerHTML = `
-    <div class="report-shell">
-      <div class="report-topbar">
-        <div class="report-topbar-top">
-          <button class="report-back" id="report-back-btn">${ICON.arrowLeft(15)} Voltar</button>
-        </div>
-        <p class="report-topbar-title">Prévia do relatório</p>
-      </div>
-      <div class="report-pages">
-        ${page1}
-        ${page2}
-        ${page3}
-        ${signatureCard}
-      </div>
-      <div class="report-bottombar">
-        <button class="report-finalize-btn" id="report-finalize-btn">${ICON.checkBig(15)} Finalizar visita</button>
-      </div>
-    </div>
-  `;
-
-  // cabeçalho da prévia: some ao rolar pra baixo, volta ao rolar pra cima
-  setupScrollAutoHide(root.querySelector('.report-pages'), root.querySelector('.report-topbar'), 20);
-
-  document.querySelectorAll('.r-page-toggle').forEach(btn => {
-    btn.onclick = () => {
-      const key = btn.dataset.page;
-      reportPageToggles[key] = !reportPageToggles[key];
-      rerenderReportPreviewKeepScroll();
-    };
+  const keep = root.querySelector('.fr-body')?.scrollTop || 0;
+  const hasNC = questions.some(q => q.answer === 'NC');
+  root.innerHTML = FR.preview({
+    sub: `${clientName()} – ${modelName()}`,
+    editing: EDITING && EDITING.data,
+    doc: reportDoc(),
+    pages: [
+      { k: 'cover', label: 'Resumo', on: reportPageToggles.cover },
+      ...(hasNC ? [{ k: 'attention', label: 'Pontos de atenção', on: reportPageToggles.attention }] : []),
+      { k: 'checklist', label: 'Checklist completo', on: reportPageToggles.checklist },
+      { k: 'sig', label: 'Assinaturas', hint: 'Sempre incluída', on: true, locked: true }
+    ],
+    consultant: reportSignature.consultantName,
+    team: ckTeam,
+    cta: EDITING ? 'Gerar novo relatório' : 'Finalizar visita'
   });
-
-  document.getElementById('report-back-btn').onclick = () => {
-    reportPreviewOpen = false;
-    reviewOpen = true;
-    render();
+  root.querySelector('.fr-body').scrollTop = keep;
+  const redrawSheet = () => { root.querySelector('.pv-sheet').innerHTML = AptReport.body(reportDoc()); };
+  root.querySelector('#pv-consultant').oninput = e => { reportSignature.consultantName = e.target.value; redrawSheet(); };
+  root.onchange = e => {
+    const a = e.target.closest('[data-fr]'); if (!a) return;
+    if (a.dataset.fr === 'page'){ reportPageToggles[a.dataset.k] = a.checked; redrawSheet(); }
+    if (a.dataset.fr === 'signer'){ ckTeam[+a.dataset.i].on = a.checked; redrawSheet(); }
   };
-
-  document.getElementById('report-finalize-btn').onclick = () => {
-    finalizeConfirmOpen = true;
-    render();
+  root.onclick = e => {
+    const a = e.target.closest('[data-fr]'); if (!a) return;
+    if (a.dataset.fr === 'back'){ reportPreviewOpen = false; reviewOpen = true; render(); }
+    if (a.dataset.fr === 'finalize'){ finalizeConfirmOpen = true; renderFinalizeConfirm(); }
   };
-
-  bindReportSignatureEvents();
 }
 
-/* =====================================================================
-   FINALIZAR VISITA
-   ===================================================================== */
 function renderFinalizeConfirm(){
   const root = document.getElementById('finalize-confirm-root');
   if (!finalizeConfirmOpen){ root.innerHTML = ''; return; }
-
-  root.innerHTML = `
-    <div class="pending-overlay">
-      <div class="pending-card">
-        <p class="modal-title">Finalizar visita?</p>
-        <p class="modal-text">Depois de finalizada, o relatório fica pronto para compartilhar com o cliente. Você ainda pode reabrir a prévia se precisar revisar algo antes disso.</p>
-        <div class="pending-actions">
-          <button class="pending-na-btn" id="finalize-confirm-btn">${ICON.checkBig(15)} Finalizar visita</button>
-          <button class="pending-fill-btn" id="finalize-cancel-btn">Cancelar</button>
-        </div>
-      </div>
-    </div>
-  `;
-
-  document.getElementById('finalize-cancel-btn').onclick = () => {
+  root.innerHTML = FR.confirm(EDITING
+    ? { title: 'Gerar novo relatório?', text: 'Um novo relatório é emitido com as alterações. O relatório anterior continua guardado no histórico do cliente.', cancel: 'Cancelar', ok: 'Gerar novo relatório' }
+    : { title: 'Finalizar visita?', text: 'O relatório é gerado com as páginas e as assinaturas escolhidas. Depois, você ainda pode abrir a visita pelo histórico do cliente e fazer alterações.', cancel: 'Cancelar', ok: 'Finalizar visita' });
+  root.onclick = e => {
+    const a = e.target.closest('[data-fr]');
+    if (!a && !e.target.classList.contains('fr-modal-ov')) return;
     finalizeConfirmOpen = false;
-    render();
-  };
-
-  document.getElementById('finalize-confirm-btn').onclick = () => {
-    // monta o relatório final (estático, sem campos editáveis) e abre numa aba nova —
-    // é isso que ela vai poder imprimir/salvar como PDF ou compartilhar.
-    const html = buildStandaloneReportHtml();
-    const blob = new Blob([html], { type: 'text/html' });
-    finalizedReportUrl = URL.createObjectURL(blob);
-    window.open(finalizedReportUrl, '_blank');
-
-    finalizeConfirmOpen = false;
-    reportPreviewOpen = false;
-    visitFinalized = true;
+    if (a && a.dataset.fr === 'm-ok'){
+      ckFinalDoc = reportDoc();
+      AptReport.save(ckFinalDoc, { visit: EDITING ? EDITING.id : 'novo-' + Date.now(), client: ckFinalDoc.cliente, kind: 'checklist' });
+      reportPreviewOpen = false; visitFinalized = true;
+    }
     render();
   };
 }
 
 function renderVisitFinalized(){
   const root = document.getElementById('finalized-root');
-  if (!visitFinalized){ root.innerHTML = ''; return; }
-
-  root.innerHTML = `
-    <div class="finalized-shell">
-      <div class="finalized-icon">${ICON.noteCheck(32)}</div>
-      <p class="finalized-title">Visita finalizada</p>
-      <p class="finalized-text">O relatório abriu numa nova aba do navegador. Por lá você pode imprimir ou salvar como PDF.</p>
-      <div class="finalized-actions">
-        <button class="finalized-share-btn" id="finalized-reopen-btn">Abrir relatório novamente</button>
-        <button class="pending-fill-btn" id="finalized-home-btn">${ICON.arrowLeft(14)} Voltar ao início</button>
-      </div>
-    </div>
-  `;
-
-  document.getElementById('finalized-reopen-btn').onclick = () => {
-    if (finalizedReportUrl){
-      window.open(finalizedReportUrl, '_blank');
-    } else {
-      const html = buildStandaloneReportHtml();
-      const blob = new Blob([html], { type: 'text/html' });
-      finalizedReportUrl = URL.createObjectURL(blob);
-      window.open(finalizedReportUrl, '_blank');
-    }
-  };
-
-  document.getElementById('finalized-home-btn').onclick = () => {
-    window.location.href = 'index.html';
+  if (!visitFinalized || !ckFinalDoc){ root.innerHTML = ''; return; }
+  root.innerHTML = FR.finalized({
+    title: EDITING ? 'Novo relatório gerado' : 'Visita finalizada',
+    text: EDITING ? 'O relatório anterior continua no histórico do cliente.' : 'O relatório está pronto para enviar ao cliente.',
+    docTitle: `Relatório de checklist – ${ckFinalDoc.cliente}`, doc: ckFinalDoc, home: BACK_LABEL
+  });
+  root.onclick = e => {
+    const a = e.target.closest('[data-fr]'); if (!a) return;
+    const k = a.dataset.fr;
+    if (k === 'fz-open') AptReport.view(ckFinalDoc);
+    if (k === 'fz-download') AptReport.print(ckFinalDoc);
+    if (k === 'fz-share') AptReport.share(ckFinalDoc, msg => alert(msg));
+    if (k === 'fz-home') window.location.href = BACK_URL;
   };
 }
 
-function bindReportSignatureEvents(){
-  const consultInput = document.getElementById('consultant-sig-input');
-  if (consultInput){
-    consultInput.oninput = () => {
-      reportSignature.consultantName = consultInput.value;
-      const preview = document.getElementById('consultant-sig-preview');
-      if (preview) preview.textContent = consultInput.value || '\u00A0';
-    };
-  }
-
-  const toggleNo = document.getElementById('sig-toggle-no');
-  const toggleYes = document.getElementById('sig-toggle-yes');
-  if (toggleNo) toggleNo.onclick = () => { reportSignature.includeClient = false; rerenderReportPreviewKeepScroll(); };
-  if (toggleYes) toggleYes.onclick = () => { reportSignature.includeClient = true; rerenderReportPreviewKeepScroll(); };
-
-  const clientInput = document.getElementById('client-sig-input');
-  if (clientInput){
-    clientInput.oninput = () => {
-      reportSignature.clientName = clientInput.value;
-      const printedName = document.getElementById('client-sig-printed-name');
-      if (printedName){
-        const hasName = clientInput.value.trim().length > 0;
-        printedName.textContent = hasName ? clientInput.value : 'Nome não informado';
-        printedName.classList.toggle('placeholder', !hasName);
-      }
-    };
-  }
+/* edição de uma visita finalizada: abre com as respostas daquela aplicação */
+if (EDITING){
+  const src = {};
+  AptReport.SAMPLE.checklist.topics.forEach(t => t.items.forEach(i => { src[i.n] = i; }));
+  questions.forEach(q => {
+    const it = src[String(q.number)]; q.prevPlan = null; if (!it) return;
+    q.answer = it.a; q.photos = (it.photos || []).slice(); q.commentSaved = it.cm || '';
+    if (it.fix){ const f = it.fix, resp = (RESPONSIBLE_OPTIONS.find(o => o.label === f.who) || { value:'estabelecimento' }).value;
+      q.planState = 'confirmed';
+      q.plan = { whatToFix: f.what, howToFix: f.how, savedWhatToFix: f.what, savedHowToFix: f.how, aiWhatToFix: f.what, aiHowToFix: f.how,
+        responsible: resp, savedResponsible: resp, startDate: f.from, savedStartDate: f.from, endDate: f.until, savedEndDate: f.until, dateError: false }; }
+  });
+  setTimeout(() => {
+    const h = document.querySelector('.header-client');
+    if (h && !document.getElementById('edit-flag')) h.insertAdjacentHTML('afterend', `<p id="edit-flag" class="edit-flag">Editando a visita de ${EDITING.data}</p>`);
+  }, 0);
 }
 
 /* ---------- eventos: perguntas ---------- */
