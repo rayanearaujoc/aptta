@@ -1893,7 +1893,8 @@ td.hres-cell{text-align:right}
 @media (max-width:640px){ .vd-rep-txt .m-hide{display:none} }
 
 /* breadcrumb do topo (telas de detalhe): tamanho de texto de interface */
-.app.in-detail .page-title{font-family:var(--font-sans);font-size:15px;line-height:22px;font-weight:600}
-.app.in-detail .page-title .crumb-sep{width:14px;height:14px;margin:0 4px}
+.app.in-detail .page-title{font-family:var(--font-sans) !important;font-size:13.5px !important;line-height:20px !important;font-weight:600 !important;letter-spacing:0 !important}
+.app.in-detail .page-title .crumb{font-weight:500}
+.app.in-detail .page-title .crumb-sep{width:13px;height:13px;margin:0 4px;vertical-align:-2px}
 /* rodapé no fim da tela: o espaço extra embaixo só quando há botão flutuante */
 @media (max-width:640px){ .main{padding-bottom:16px} .app.has-fab .main{padding-bottom:96px} }
