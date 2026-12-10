@@ -2188,7 +2188,7 @@ td.hres-cell{text-align:right}
 .pg-arrow:disabled{opacity:.35}
 /* topo sem cor: mesmo fundo da página, sem linha */
 @media (max-width:960px){ .topbar{background:var(--canvas) !important;border-bottom:0 !important;box-shadow:none !important} }
-@media (min-width:961px){ .topbar{background:var(--surface) !important;border-bottom:1px solid var(--line) !important} .top-search{background:var(--canvas) !important} }
+@media (min-width:961px){ .topbar{background:var(--surface) !important;border-bottom:1px solid var(--line) !important} }
 /* chat: avatar de rostinho e conversa centralizada */
 .ac-ava{background:none !important;width:34px;height:34px;border-radius:10px}
 .ac-ava svg{width:100%;height:100%;display:block}
@@ -2207,6 +2207,12 @@ td.hres-cell{text-align:right}
 .ac-ava{background:var(--green-50) !important}
 .ac-ava img{width:20px;height:20px}
 .ac-ava.sm img{width:16px;height:16px}
-.top-search{border-radius:8px !important}
+
 .ac-ava-user{border-radius:50% !important;background:var(--surface-sunken) !important;color:var(--ink-secondary)}
 .ac-ava-user .lucide{width:15px !important;height:15px !important}
+@media (min-width:961px){ .ac-page{height:calc(100vh - 166px) !important} }
+/* busca do topo: um campo só, borda fina, cantos de 8px */
+.top-search{background:none !important;border-radius:0 !important}
+.top-search input{height:36px !important;border:1px solid var(--line-strong) !important;border-radius:8px !important;background:var(--surface) !important;box-shadow:none !important;font-size:12.5px !important}
+.top-search input:hover{border-color:var(--ink-faint) !important}
+.top-search input:focus{border-color:var(--green-700) !important;box-shadow:none !important;outline:none !important}
