@@ -115,7 +115,7 @@
   </main></div>`;
 
   const CSS = `
-.fr-shell{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;background:#EEF0ED;color:#1B1F1C;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.fr-shell{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;background:#EEF0ED;color:#1B1F1C;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
 .fr-in{width:100%;max-width:760px;margin:0 auto;padding:0 16px}
 .fr-in.wide{max-width:1240px}
 .fr-top{background:#fff;border-bottom:1px solid #E1E4E0;padding:12px 0 14px;flex:0 0 auto}
@@ -125,7 +125,7 @@
 .edit-flag{margin:2px 0 0;font-size:12px;line-height:1.4;color:#737A76}
 .fr-title{margin:6px 0 0;font:700 20px/1.25 "Playfair Display",Georgia,serif}
 .fr-sub{margin:2px 0 0;font-size:12.5px;color:#737A76}
-.fr-body{flex:1 1 auto;overflow-y:auto;padding:16px 0 24px}
+.fr-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 0 24px}
 .fr-foot{flex:0 0 auto;background:#fff;border-top:1px solid #E1E4E0;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 .fr-pri,.fr-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 20px;border-radius:12px;font-weight:700;font-size:14.5px;font-family:inherit;cursor:pointer;width:100%}
 .fr-pri{border:0;background:#0F6E56;color:#fff}.fr-pri:hover{background:#0B5A46}
@@ -185,6 +185,30 @@
 .rv-field textarea:focus{outline:none;border-color:#0F6E56}
 .rv-opt{display:flex;gap:12px;align-items:flex-start;width:100%;margin-top:12px;padding:14px;border:1px solid #E1E4E0;border-radius:12px;background:#fff;text-align:left;font-family:inherit;color:inherit;cursor:pointer}
 .rv-opt .pv-box{margin-top:1px}.rv-opt b{display:block;font-size:13.5px}.rv-opt small{display:block;font-size:12px;color:#737A76;margin-top:2px}
+
+/* revisão do checklist: um cartão por item, como antes */
+.ck-banner{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px 14px;border:1px solid #F0D9B0;border-radius:12px;background:#fff}
+.ck-banner .rv-banner-ic{margin-top:1px}
+.ck-banner b{display:block;font-size:13.5px}
+.ck-banner button{margin-top:4px;padding:0;border:0;background:none;color:#0F6E56;font-weight:700;font-size:12.5px;font-family:inherit;cursor:pointer}
+.ck-card{background:#fff;border:1px solid #E1E4E0;border-radius:12px;padding:14px 16px;cursor:pointer}
+.ck-card + .ck-card{margin-top:8px}
+.ck-card:hover{border-color:#CDD2CC}
+.ck-card.is-pending{border-color:#F0D9B0;background:#FFFBF3}
+.ck-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ck-q{margin:0;font-size:13.5px;line-height:1.5}
+.ck-q b{font-weight:700;margin-right:2px}
+.ck-q.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ck-top .rv-ans{margin-top:1px;flex:0 0 auto;white-space:nowrap}
+.ck-card .rv-thumbs{margin-top:10px}
+.ck-cm{margin:8px 0 0;font-size:13px;font-style:italic;color:#454C48}
+.ck-prev{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:12.5px;color:#454C48}
+.ck-plan{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#F4F5F3}
+.ck-plan b{display:block;font-size:12.5px}.ck-plan p{margin:1px 0 0;font-size:13px}
+.ck-plan button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border:1px solid #D6DAD5;border-radius:8px;background:#fff;color:#1B1F1C;font-weight:600;font-size:12.5px;font-family:inherit;cursor:pointer}
+.ck-plan button svg{width:14px;height:14px}
+.ck-noplan{margin-top:10px;padding:9px 12px;border-radius:10px;background:#F4F5F3;font-size:12.5px;color:#737A76}
+.ck-sec{margin-top:22px}
 
 /* prévia */
 .pv-grid{display:flex;flex-direction:column;gap:16px}

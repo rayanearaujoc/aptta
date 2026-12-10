@@ -1823,7 +1823,7 @@ body{font-size:13px;line-height:20px;letter-spacing:-.003em}
 
 /* Playfair na Início: saudação e títulos dos cards (mesma voz da visita técnica e dos relatórios) */
 .home .h-greet h2{font-family:var(--font-serif);font-weight:700;letter-spacing:-.01em;font-size:26px;line-height:32px}
-.home .card-title,.home .hv-title{font-family:var(--font-serif) !important;font-weight:700 !important;letter-spacing:0 !important}
+/* (títulos da início em sans: serifa só na saudação) */
 .home .card-title{font-size:16.5px;line-height:22px}
 .home .hv-title{font-size:16.5px !important}
 @media (max-width:640px){ .home .h-greet h2{font-size:24px;line-height:30px} }
@@ -1882,7 +1882,6 @@ body{font-size:13px;line-height:20px;letter-spacing:-.003em}
   .vd-act.has-txt{width:auto;padding:0 16px 0 14px}
   .vd-act .lucide{width:17px;height:17px}
 }
-}
 .vh-list > .vh-row:first-child{border-top:0}
 /* resultado: número em cima, rótulo pequeno embaixo */
 .hres{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto;line-height:1.2}
@@ -1897,4 +1896,97 @@ td.hres-cell{text-align:right}
 .app.in-detail .page-title .crumb{font-weight:500}
 .app.in-detail .page-title .crumb-sep{width:13px;height:13px;margin:0 4px;vertical-align:-2px}
 /* rodapé no fim da tela: o espaço extra embaixo só quando há botão flutuante */
-@media (max-width:640px){ .main{padding-bottom:16px} .app.has-fab .main{padding-bottom:96px} }
+/* rodapé sempre no fim da tela; no celular, o botão flutuante não cobre os links */
+.main{padding-bottom:20px}
+@media (max-width:640px){ .main{padding-bottom:16px !important} }
+
+/* submenu do menu lateral: mesmo tamanho dos itens do menu */
+.subnav a{font-size:13px !important;line-height:20px !important}
+@media (max-width:960px){ .subnav a{font-size:14px !important;padding-top:9px !important;padding-bottom:9px !important} }
+
+/* =====================================================================
+   Design system mais preciso (ferramenta de gestão, não app esticado)
+   menu 232px – topo 56px – linhas 56px – margens 28px – cards 10px – botões 8px
+   serifa só na marca, na saudação e nos relatórios
+   ===================================================================== */
+:root{--sidebar-w:232px;--radius-lg:10px}
+.btn,.btn-sm,.icon-btn,.vd-act,.rvw-btn,.rvw-back,.fr-pri,.fr-sec{border-radius:8px !important}
+.search input,.pills-box{border-radius:8px !important}
+.pills-box button{border-radius:6px !important}
+.card,.table-card,.client-card,.mini-kpi{border-radius:10px !important}
+@media (min-width:961px){
+  .sidebar{padding:20px 12px 16px}
+  .nav-item{height:36px}
+  .main{padding-left:28px !important;padding-right:28px !important}
+  .topbar{height:56px !important;margin-bottom:16px !important}
+  .table-card td{padding-top:10px !important;padding-bottom:10px !important}
+  .table-card th{padding-top:10px !important;padding-bottom:10px !important}
+  .card{padding:18px}
+  .dash{gap:16px !important}
+}
+/* títulos operacionais em sans; serifa fica para marca, saudação e relatórios */
+.card-title,.section-head h3,.ph-title,.ph-name h2,.vd-id-txt h2,.rv-sec-head h2,.rv-field h2,.fr-title{font-family:var(--font-sans) !important;letter-spacing:0}
+.card-title{font-size:14px;font-weight:700}
+.vd-id-txt h2{font-size:17px}
+.fr-title{font-size:18px}
+.rv-sec-head h2{font-size:15px}
+
+/* início: agenda da semana, próxima visita e o que precisa de atenção */
+.h-agenda .ag-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 10px}
+.ag-day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;border-radius:8px;background:var(--surface-sunken)}
+.ag-day span{font-size:11px;color:var(--ink-muted)}
+.ag-day b{font-size:15px;font-weight:700;color:var(--ink)}
+.ag-day i{width:5px;height:5px;border-radius:50%;background:transparent}
+.ag-day i.on{background:var(--green-600,#1D8A6A)}
+.ag-day.today{background:var(--green-700);}
+.ag-day.today span,.ag-day.today b{color:#fff}.ag-day.today i.on{background:#fff}
+.ag-when{flex:0 0 92px;font-size:12px;font-weight:600;color:var(--ink-secondary)}
+.hv-next-card{display:flex;flex-direction:column;gap:12px}
+.hv-kicker{margin:0;font-size:12px;font-weight:600;color:rgba(255,255,255,.78)}
+.hv-client{display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;position:relative}
+.hv-client b{display:block;font-size:16px;font-weight:700}.hv-client small{display:block;font-size:12.5px;color:rgba(255,255,255,.82)}
+.h-att .att-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink);cursor:pointer}
+.h-att .card-head + .att-row{border-top:0}
+.att-ic{width:32px;height:32px;flex:0 0 auto;border-radius:8px;display:grid;place-items:center}
+.att-ic .lucide{width:16px;height:16px}
+.att-ic.late{background:var(--danger-bg);color:var(--danger)}.att-ic.warn{background:var(--warning-bg);color:var(--warning)}
+.att-txt{flex:1;min-width:0}.att-txt b{display:block;font-size:13px;font-weight:600}.att-txt small{display:block;font-size:12px;color:var(--ink-muted)}
+.att-row > .lucide{width:16px;height:16px;color:var(--ink-muted)}
+.att-lbl{margin:10px 0 2px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink-muted)}
+
+/* clientes: pendência vencida */
+.pend-late{font-size:12.5px;font-weight:600;color:var(--danger)}
+
+/* perfil do cliente: cabeçalho compacto, abas e visão geral */
+.profile-head.ph-compact{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;background:var(--surface) !important;color:var(--ink);min-height:0}
+.ph-compact .ph-left{display:flex;align-items:center;gap:12px;min-width:0}
+.ph-compact .cc-ava{width:48px;height:48px}
+.ph-title{margin:0;font-size:18px;line-height:24px;font-weight:700;color:var(--ink)}
+.ph-compact .ph-type{font-size:12.5px;color:var(--ink-muted)}
+.ph-compact .ph-actions{display:flex;align-items:center;gap:8px}
+.ph-tabs{overflow-x:auto;scrollbar-width:none}
+.ph-tabs .tab{white-space:nowrap}
+.kpis.kpi3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pg-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.pg-dl{margin:0;display:grid;gap:12px}
+.pg-dl dt{font-size:12px;color:var(--ink-muted)}.pg-dl dd{margin:2px 0 0;font-size:14px;font-weight:600}
+.pg-acomp .card-link{margin-top:14px;padding:0}
+#pgChart svg{width:100%;height:auto}
+@media (max-width:960px){ .pg-grid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:640px){
+  .profile-head.ph-compact{flex-wrap:wrap}
+  .ph-compact .ph-actions{width:100%}
+  .ph-compact .ph-actions .btn{flex:1;height:44px}
+  .kpis.kpi3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .kpis.kpi3 .mini-kpi{padding:12px}
+  .kpis.kpi3 .lbl{font-size:11.5px}
+  .kpis.kpi3 .meta{display:none}
+  .ag-when{flex-basis:78px}
+}
+.home .card-title{font-size:14px !important;line-height:20px !important}
+.home .h-rail .hero-v{order:-1}
+.hv-next-card{text-align:left;align-items:stretch}
+.hv-next-card .hv-btn{width:100%}
+.perf-link{text-align:left;width:100%}
+.perf-link .txt{flex:1}
+@media (min-width:961px){ .topbar{margin-left:-28px !important;margin-right:-28px !important;padding-left:28px !important;padding-right:28px !important} }

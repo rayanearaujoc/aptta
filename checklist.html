@@ -1344,46 +1344,48 @@ function renderReview(){
   const total = questions.length;
   const answered = questions.filter(q => q.answer !== null).length;
   const pending = total - answered;
-  const nc = questions.filter(q => q.answer === 'NC');
-  const plans = nc.filter(planOf).length;
-  const noPlan = nc.length - plans;
+  const ncCount = questions.filter(q => q.answer === 'NC').length;
+  const planCount = questions.filter(q => planOf(q)).length;
   const groups = groupQuestionsByCategory(questions);
-  root.innerHTML = FR.review({
-    title: 'Revisão do checklist',
-    sub: `${clientName()} – ${modelName()}`,
-    editing: EDITING && EDITING.data,
-    stats: [{ v: total, l: 'itens' }, { v: answered, l: 'respondidos' }, { v: nc.length, l: 'não conformes' }, { v: plans, l: 'planos de ação' }],
-    banner: pending ? { title: FR.plural(pending, 'item sem resposta', 'itens sem resposta'), text: 'O relatório só é gerado com todos os itens respondidos.', action: 'Ir para o primeiro' } : null,
-    note: noPlan ? `${FR.plural(noPlan, 'item não conforme está', 'itens não conformes estão')} sem plano de ação. Dá para gerar o relatório assim mesmo.` : '',
-    sections: groups.map(g => ({
-      name: g.category,
-      meta: `${g.items.filter(q => q.answer !== null).length} de ${g.items.length} respondidos`,
-      rows: g.items.map(q => {
-        const p = planOf(q);
-        return { id: q.id, num: String(q.number), text: q.text, answer: q.answer, photos: q.photos, comment: q.commentSaved,
-          plan: p ? { what: p.savedWhatToFix || p.whatToFix, until: p.savedEndDate || p.endDate } : null,
-          missingPlan: q.answer === 'NC' && !p, prev: q.prevPlan ? q.prevPlan.status : null };
-      })
-    })),
-    extra: `<div class="rv-field"><h2>Observação geral</h2><p>Comentários que valem para a aplicação toda. Aparece no fim do relatório.</p>
-      <textarea id="ck-obs" placeholder="Escreva uma observação geral (opcional)">${FR.esc(generalObs)}</textarea></div>`,
-    cta: 'Gerar relatório'
-  });
+  const I = FR.I, esc = FR.esc;
+  const card = q => {
+    const p = planOf(q), done = q.answer !== null;
+    return `<div class="ck-card ${done ? '' : 'is-pending'}" data-ck="row" data-id="${q.id}" role="button" tabindex="0">
+      <div class="ck-top"><p class="ck-q ${done ? 'clamp' : ''}"><b>${q.number}.</b> ${esc(q.text)}</p>${FR.answer(q.answer)}</div>
+      ${q.photos.length ? `<div class="rv-thumbs">${q.photos.map(src => `<span style="background-image:url('${src}')"></span>`).join('')}</div>` : ''}
+      ${q.commentSaved ? `<p class="ck-cm">${esc(q.commentSaved)}</p>` : ''}
+      ${q.prevPlan ? `<p class="ck-prev">Plano de ação anterior <span class="rv-pill ${q.prevPlan.status === 'concluido' ? 'ok' : 'warn'}">${PP_STATUS_LABEL[q.prevPlan.status]}</span></p>` : ''}
+      ${q.answer === 'NC' ? (p ? `<div class="ck-plan"><div><b>Plano de ação</b><p>${esc(p.savedWhatToFix || p.whatToFix)}</p></div><button data-ck="plan" data-id="${q.id}">${I.edit}Editar</button></div>`
+                               : `<div class="ck-noplan">Sem plano de ação criado</div>`) : ''}
+    </div>`;
+  };
+  root.innerHTML = `<div class="fr-shell rv">
+    <header class="fr-top"><div class="fr-in">
+      <button class="fr-back" data-ck="back">${I.back}Voltar</button>
+      <h1 class="fr-title">Revisão do checklist</h1><p class="fr-sub">${esc(clientName())} – ${esc(modelName())}</p>
+      ${EDITING ? `<p class="fr-edit">Editando a visita de ${esc(EDITING.data)}</p>` : ''}
+    </div></header>
+    <main class="fr-body"><div class="fr-in">
+      <div class="rv-stats"><div><b>${total}</b><span>itens</span></div><div><b>${answered}</b><span>respondidos</span></div><div><b>${ncCount}</b><span>não conformes</span></div><div><b>${planCount}</b><span>planos de ação</span></div></div>
+      ${pending ? `<div class="ck-banner"><span class="rv-banner-ic">${I.alert}</span><div><b>${pending === 1 ? 'Atenção! 1 item ainda precisa ser respondido' : `Atenção! ${pending} itens ainda precisam ser respondidos`}</b><button data-ck="pending">Ver itens pendentes</button></div></div>` : ''}
+      ${groups.map(g => `<section class="ck-sec"><div class="rv-sec-head"><h2>${esc(g.category)}</h2></div>${g.items.map(card).join('')}</section>`).join('')}
+    </div></main>
+    <footer class="fr-foot"><div class="fr-in"><button class="fr-pri" data-ck="generate">${I.file}Gerar relatório</button></div></footer>
+  </div>`;
   root.querySelector('.fr-body').scrollTop = keep;
-  root.querySelector('#ck-obs').oninput = e => { generalObs = e.target.value; };
   root.onclick = e => {
-    const a = e.target.closest('[data-fr]'); if (!a) return;
-    const k = a.dataset.fr;
+    const a = e.target.closest('[data-ck]'); if (!a) return;
+    const k = a.dataset.ck;
     if (k === 'back'){ reviewOpen = false; renderReview(); }
-    else if (k === 'plan'){ e.stopPropagation(); const q = findQuestion(a.dataset.id); if (planOf(q)) openPlanSheet(q.id); else startPlanGeneration(q); }
+    else if (k === 'plan'){ e.stopPropagation(); openPlanSheet(+a.dataset.id); }
     else if (k === 'row') goToQuestionFromReview(a.dataset.id);
-    else if (k === 'banner'){ const f = questions.find(q => q.answer === null); if (f) goToQuestionFromReview(f.id); }
+    else if (k === 'pending'){ const f = questions.find(q => q.answer === null); if (f) goToQuestionFromReview(f.id); }
     else if (k === 'generate'){
       if (questions.some(q => q.answer === null)){ pendingModalOpen = true; renderPendingModal(); return; }
       startReportGeneration();
     }
   };
-  root.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-fr="row"]')) e.target.click(); };
+  root.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-ck="row"]')) e.target.click(); };
 }
 
 function goToQuestionFromReview(qId){
@@ -1395,22 +1397,24 @@ function goToQuestionFromReview(qId){
   }, 50);
 }
 
-/* itens sem resposta: cada um é resolvido no próprio item (HU_F5.5/RN_03, sem "marcar todos") */
+/* itens pendentes ao gerar o relatório: marcar como "Não se aplica" ou voltar e preencher */
 function renderPendingModal(){
   const root = document.getElementById('pending-modal-root');
   const pending = questions.filter(q => q.answer === null);
   if (!pendingModalOpen || !pending.length){ pendingModalOpen = false; root.innerHTML = ''; return; }
   root.innerHTML = FR.confirm({
-    title: FR.plural(pending.length, 'item ainda sem resposta', 'itens ainda sem resposta'),
-    text: 'Responda cada um no checklist para gerar o relatório.',
+    title: `${pending.length} ite${pending.length === 1 ? 'm' : 'ns'} pendente${pending.length === 1 ? '' : 's'}`,
+    text: 'Você ainda não respondeu todos os itens do checklist. Escolha como quer continuar antes de gerar o relatório.',
     list: pending.map(q => `${q.number}. ${q.text}`),
-    cancel: 'Voltar à revisão', ok: 'Ir para o primeiro'
+    cancel: 'Voltar e preencher', ok: 'Marcar pendentes como Não se aplica'
   });
   root.onclick = e => {
     const a = e.target.closest('[data-fr]');
     if (!a && !e.target.classList.contains('fr-modal-ov')) return;
     pendingModalOpen = false; renderPendingModal();
-    if (a && a.dataset.fr === 'm-ok') goToQuestionFromReview(pending[0].id);
+    if (!a) return;
+    if (a.dataset.fr === 'm-ok'){ questions.forEach(q => { if (q.answer === null) q.answer = 'NA'; }); startReportGeneration(); }
+    else goToQuestionFromReview(pending[0].id);
   };
 }
 

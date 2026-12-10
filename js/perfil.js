@@ -1,8 +1,8 @@
 /* =========================================================
    Aptta — Perfil do cliente
    ========================================================= */
-let CURRENT = null, PVIEW = 'visitas', CFGTAB = 'dados', COBR = 0;
-const BACK_MAP = { desempenho:'visitas', config:'visitas', cobranca:'financeiro', visita:'visitas' };
+let CURRENT = null, PVIEW = 'geral', CFGTAB = 'dados', COBR = 0;
+const BACK_MAP = { desempenho:'geral', config:'geral', cobranca:'financeiro', visita:'visitas' };
 
 const CHARGES = [
   { ref:'Mensalidade de outubro', venc:'10/10/2026', v:450, st:'Pago', cls:'on', forma:'Link de pagamento', emiss:'01/10/2026',
@@ -62,7 +62,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-nova-visit
 /* abre o perfil a partir de qualquer elemento com data-idx (cartão, linha, próxima visita) */
 content.addEventListener('click', e => {
   const el = e.target.closest('[data-idx]');
-  if (el){ CURRENT = +el.dataset.idx; PVIEW = 'visitas'; CFGTAB = 'dados'; renderProfile(); }
+  if (el){ CURRENT = +el.dataset.idx; PVIEW = 'geral'; CFGTAB = 'dados'; renderProfile(); }
 });
 
 function renderProfile(){
@@ -82,22 +82,20 @@ function renderProfile(){
   else if (PVIEW === 'cobranca') body = viewCobranca();
   else if (PVIEW === 'config') body = viewConfig(c);
   else body = `
-    <div class="tabs">
-      <button class="tab ${PVIEW==='visitas'?'active':''}" data-pview="visitas">Visitas</button>
-      <button class="tab ${PVIEW==='financeiro'?'active':''}" data-pview="financeiro">Financeiro</button>
+    <div class="tabs ph-tabs">
+      ${[['geral','Visão geral'],['visitas','Visitas'],['planos','Planos de ação'],['financeiro','Financeiro']].map(([k, l]) => `<button class="tab ${PVIEW===k?'active':''}" data-pview="${k}">${l}</button>`).join('')}
     </div>
-    ${PVIEW === 'financeiro' ? tabFinanceiro() : tabVisitas()}`;
+    ${PVIEW === 'financeiro' ? tabFinanceiro() : PVIEW === 'planos' ? tabPlanos(c) : PVIEW === 'visitas' ? tabVisitas() : tabGeral(c)}`;
 
   content.innerHTML = `<div class="v-gap">
     <div>${back}</div>
     ${PVIEW === 'desempenho' || PVIEW === 'visita' ? '' : `
-    <div class="card profile-head ph-color">${MARK('mark','#fff')}
+    <div class="card profile-head ph-compact">
       <div class="ph-left">
-        <div class="cc-ava">${clientFace(c)}<span class="st ${stOf(c).k}"></span></div>
-        <div><div class="ph-name"><h2>${c.n}</h2><span class="badge ${stOf(c).k}">${stOf(c).l}</span></div>
-          <div class="ph-type">${c.t}</div></div>
+        <div class="cc-ava">${clientFace(c)}</div>
+        <div><h2 class="ph-title">${c.n}</h2><div class="ph-type">${c.t} – ${c.s === 2 ? 'Lead' : c.s === 1 ? 'Cliente ativo' : 'Cliente inativo'}</div></div>
       </div>
-      <div class="ph-actions">${c.s === 2 ? '<button class="btn btn-sm ph-convert" data-convert><i data-lucide="badge-check"></i>Converter em cliente</button>' : ''}
+      <div class="ph-actions">${c.s === 2 ? '<button class="btn btn-outline btn-sm" data-convert><i data-lucide="badge-check"></i>Converter em cliente</button>' : `<button class="btn btn-primary btn-sm" data-nova-visita><i data-lucide="plus"></i>Nova visita</button>`}
       <button class="icon-btn" data-pview="config" aria-label="Configurações do cliente" title="Configurações do cliente"><i data-lucide="settings"></i></button></div>
     </div>
     ${c.ov ? `<button class="card ov-alert" data-plans-client aria-label="Ver planos de ação vencidos deste cliente">
@@ -112,6 +110,49 @@ function renderProfile(){
   icons();
   const crumb = PVIEW === 'visita' ? (visitsFor(c)[VSEL] || {}).t + ' de ' + (visitsFor(c)[VSEL] || {}).d : { desempenho:'Desempenho', cobranca:'Cobrança', config:'Configurações' }[PVIEW];
   detailHeader(['Clientes', c.n].concat(crumb ? [crumb] : []));
+}
+
+/* ===== Visão geral do cliente: números, evolução e acompanhamento ===== */
+function tabGeral(c){
+  if (c.s === 2) return tabVisitas();
+  const DS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const e = (typeof AGENDA !== 'undefined' ? AGENDA : []).filter(x => x.i === CURRENT && x.d >= TODAY).sort((x, y) => x.d.localeCompare(y.d))[0];
+  const prox = !e ? 'Nenhuma agendada' : e.d === TODAY ? `Hoje, às ${e.h}` : `${DS[new Date(e.d + 'T12:00').getDay()]}, ${e.d.slice(8)}/${e.d.slice(5,7)} às ${e.h}`;
+  const nv = visitsFor(c).length;
+  return `
+    <div class="kpis kpi3">
+      <div class="card mini-kpi"><div><div class="lbl">Nota média</div><div class="val">8,6</div><div class="meta"><span class="trend-up">+0,7</span> que a anterior</div></div></div>
+      <div class="card mini-kpi"><div><div class="lbl">Visitas realizadas</div><div class="val">${nv}</div><div class="meta">desde maio</div></div></div>
+      <div class="card mini-kpi is-link" data-pview="planos" role="link" tabindex="0"><i data-lucide="arrow-up-right" class="kpi-go"></i><div><div class="lbl">Planos abertos</div><div class="val">2</div><div class="meta">1 vencido</div></div></div>
+    </div>
+    <div class="pg-grid">
+      <div class="card pg-evo">
+        <div class="card-head"><div class="card-title">Evolução do cliente</div><button class="card-link" data-pview="desempenho">Ver desempenho completo</button></div>
+        <div id="pgChart">${perfChart(window.innerWidth <= 640 ? 340 : 560)}</div>
+      </div>
+      <div class="card pg-acomp">
+        <div class="card-head"><div class="card-title">Acompanhamento</div></div>
+        <dl class="pg-dl"><div><dt>Próxima visita</dt><dd>${prox}</dd></div><div><dt>Última visita</dt><dd>${c.d || '–'}</dd></div><div><dt>Planos de ação</dt><dd>2 em aberto</dd></div></dl>
+        <button class="card-link" data-pview="planos">Ver planos de ação</button>
+      </div>
+    </div>
+    <button class="card perf-link" data-pview="visitas"><span class="ic"><i data-lucide="history"></i></span><span class="txt"><b>Histórico de visitas</b><small>${nv} visitas finalizadas</small></span><i data-lucide="chevron-right"></i></button>`;
+}
+/* ===== Planos de ação do cliente: o que foi pedido nas visitas ===== */
+function tabPlanos(c){
+  const rows = [];
+  visitsFor(c).slice(0, 2).forEach(v => { const d = visitDoc(v, c);
+    const fixes = d.kind === 'visita' ? d.topics.filter(t => t.fix).map(t => ({ ...t.fix, area:t.name })) : d.topics.flatMap(t => t.items.filter(i => i.fix).map(i => ({ ...i.fix, area:t.name })));
+    fixes.forEach(f => rows.push({ f, v })); });
+  const st = r => r.v.id === visitsFor(c)[0].id ? (c.ov && rows.indexOf(r) === 0 ? ['late','Vencido'] : ['warn','Em aberto']) : ['on','Concluído'];
+  return `<div class="table-card"><table>
+    <thead><tr><th>O que fazer</th><th>Visita</th><th>Responsável</th><th>Prazo</th><th>Situação</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td><b>${escM(r.f.what)}</b><div class="cell-sub">${escM(r.f.area)}</div></td>
+      <td data-th="Visita">${r.v.kind === 'visita' ? 'Visita técnica' : 'Checklist'}<div class="cell-sub">${r.v.d}</div></td>
+      <td data-th="Responsável">${escM(r.f.who)}</td>
+      <td data-th="Prazo">${r.f.until}</td>
+      <td data-th="Situação"><span class="badge ${st(r)[0]}">${st(r)[1]}</span></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function tabVisitas(){
@@ -129,17 +170,6 @@ function tabVisitas(){
       <button class="btn btn-primary" data-lead-visit><i data-lucide="play"></i>Iniciar primeira visita</button>
     </div>`;
   return `
-    <div class="section-head"><div><h3>Suas visitas</h3><p>Visitas técnicas e checklists feitos neste cliente</p></div><button class="btn btn-primary" data-nova-visita><i data-lucide="plus"></i>Nova visita</button></div>
-    <div class="kpis">
-      <div class="card mini-kpi"><div><div class="lbl">Nota média</div><div class="val">8,6</div><div class="meta"><span class="trend-up">+0,7</span> que a anterior</div></div>${sparkline([7.2,7.9,8.1,8.6])}</div>
-      <div class="card mini-kpi"><div><div class="lbl">Visitas realizadas</div><div class="val">4</div><div class="meta">desde maio</div></div>${sparkline([1,2,3,4])}</div>
-      <div class="card mini-kpi span is-link" data-plans-client role="link" tabindex="0" aria-label="Ver planos de ação deste cliente"><i data-lucide="arrow-up-right" class="kpi-go"></i><div><div class="lbl">Planos de ação abertos</div><div class="val">2</div><div class="meta">de 5 criados</div></div>${donut({parts:[{value:3,color:C.green},{value:2,color:C.tint}], size:64, stroke:9})}</div>
-    </div>
-    <div class="card perf-link" data-pview="desempenho" role="link" tabindex="0">
-      <span class="ic"><i data-lucide="trending-up"></i></span>
-      <span class="txt"><b>Ver desempenho</b><small>Evolução das notas das visitas e checklists, pronta para enviar ao cliente</small></span>
-      <i data-lucide="chevron-right"></i>
-    </div>
     <div class="table-card vh-table"><div class="card-head" style="padding:20px 20px 0;margin-bottom:8px"><div><div class="card-title">Histórico de visitas</div><div class="card-sub">Da mais recente para a mais antiga</div></div></div><table class="vh">
       <thead><tr><th>Visita</th><th>Data</th><th style="text-align:right">Resultado</th><th></th></tr></thead>
       <tbody>${visitsFor(c).map((v, vi) => `<tr class="is-click" data-visit="${vi}" tabindex="0">
@@ -856,7 +886,7 @@ PAGES['visitas-hist'].after = wireHistorico;
     go(c === 'hist' ? 'visitas-hist' : 'clientes');
     CURRENT = +a; VSEL = Math.max(0, visitsFor(CLIENTES[CURRENT]).findIndex(v => v.id === b));
     VFROM = c === 'hist' ? 'hist' : ''; PVIEW = 'visita'; renderProfile();
-  } else if (kind === 'cliente' && CLIENTES[+a]){ go('clientes'); CURRENT = +a; PVIEW = 'visitas'; renderProfile(); }
+  } else if (kind === 'cliente' && CLIENTES[+a]){ go('clientes'); CURRENT = +a; PVIEW = 'geral'; renderProfile(); }
   else if (PAGES[kind]) go(kind);
   else go('inicio');
 })();

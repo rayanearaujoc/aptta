@@ -112,33 +112,24 @@ function renderInicio(){
     </div>
 
     <div class="col-8 h-main">
-    <div class="card col-7 h-prox">
-      <div class="card-head"><div><div class="card-title">Próximas visitas</div><div class="card-sub">Agenda dos próximos 7 dias</div></div><button class="card-link" data-page="calendario">Ver calendário</button></div>
-      <div class="next-list">${proximas.map(v => { const c = CLIENTES[v.i]; return `
-        <div class="next-row" data-idx="${v.i}">
-          <div class="next-ava">${clientFace(c)}</div>
-          <div class="next-txt"><b>${c.n}</b><small>${v.tipo}</small></div>
-          <span class="next-when">${v.data}</span>
-          <i data-lucide="chevron-right"></i>
-        </div>`; }).join('')}</div>
-    </div>
-
-    <div class="card col-12 h-vis" id="visCard">${visitasChart()}</div>
+      ${agendaSemana()}
+      <div class="card col-12 h-vis" id="visCard">${visitasChart()}</div>
     </div>
 
     <div class="col-4 h-rail">
-    ${heroSemana()}
-
-    <div class="card col-5 h-planos">
-      <div class="card-head"><div><div class="card-title">Planos de ação</div><div class="card-sub">Prazos mais próximos</div></div><button class="card-link" data-page="planos">Ver todos</button></div>
-      <div class="pl-progress"><div class="pl-bar"><i style="width:68%"></i></div><span><b>17 de 25</b> concluídos</span></div>
-      <div class="pl-list">${PRAZOS.map(p => { const c = CLIENTES[p.i]; return `
-        <button class="pl-row" data-plans-home="${escM(c.n)}">
-          <div class="next-ava">${clientFace(c)}</div>
-          <div class="pl-txt"><b>${p.t}</b><small>${c.n}</small></div>
-          <span class="badge ${p.st}">${p.q}</span>
-        </button>`; }).join('')}</div>
-    </div>
+      ${heroSemana()}
+      <div class="card h-att">
+        <div class="card-head"><div class="card-title">Precisam de atenção</div></div>
+        <button class="att-row" data-page="planos"><span class="att-ic late"><i data-lucide="clipboard-x"></i></span><span class="att-txt"><b>2 planos de ação vencidos</b><small>Nostra Pizzaria e Padaria Central</small></span><i data-lucide="chevron-right"></i></button>
+        <button class="att-row" data-page="financeiro"><span class="att-ic warn"><i data-lucide="wallet"></i></span><span class="att-txt"><b>${money(200)} em atraso</b><small>1 cobrança vencida</small></span><i data-lucide="chevron-right"></i></button>
+        <p class="att-lbl">Próximos prazos</p>
+        <div class="pl-list">${PRAZOS.map(p => { const c = CLIENTES[p.i]; return `
+          <button class="pl-row" data-plans-home="${escM(c.n)}">
+            <div class="next-ava">${clientFace(c)}</div>
+            <div class="pl-txt"><b>${p.t}</b><small>${c.n}</small></div>
+            <span class="badge ${p.st}">${p.q}</span>
+          </button>`; }).join('')}</div>
+      </div>
     </div>
 
   </div>`;
@@ -160,19 +151,35 @@ function semanaAtual(){
   const f = d => iso(d.getFullYear(), d.getMonth(), d.getDate());
   return AGENDA.filter(e => e.d >= TODAY && e.d >= f(ini) && e.d <= f(fim)).sort((a, b) => (a.d + a.h.padStart(3,'0')).localeCompare(b.d + b.h.padStart(3,'0')));
 }
+/* agenda dos próximos 7 dias: faixa de dias + lista */
+function agendaSemana(){
+  const DS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], t = new Date(TODAY + 'T12:00');
+  const dias = [...Array(7)].map((_, k) => { const d = new Date(t); d.setDate(t.getDate() + k); return iso(d.getFullYear(), d.getMonth(), d.getDate()); });
+  const evs = AGENDA.filter(e => e.d >= dias[0] && e.d <= dias[6]).sort((a, b) => (a.d + a.h.padStart(3,'0')).localeCompare(b.d + b.h.padStart(3,'0')));
+  const quando = e => e.d === TODAY ? `Hoje, ${e.h}` : `${DS[new Date(e.d + 'T12:00').getDay()]} ${e.d.slice(8)}/${e.d.slice(5,7)}, ${e.h}`;
+  return `<div class="card h-agenda">
+    <div class="card-head"><div class="card-title">Agenda da semana</div><button class="card-link" data-page="calendario">Ver calendário</button></div>
+    <div class="ag-days">${dias.map(d => { const n = evs.filter(e => e.d === d).length, dt = new Date(d + 'T12:00');
+      return `<div class="ag-day ${d === TODAY ? 'today' : ''}"><span>${DS[dt.getDay()]}</span><b>${dt.getDate()}</b><i class="${n ? 'on' : ''}"></i></div>`; }).join('')}</div>
+    <div class="next-list">${evs.length ? evs.map(e => { const c = CLIENTES[e.i]; return `
+      <div class="next-row" data-idx="${e.i}">
+        <span class="ag-when">${quando(e)}</span>
+        <div class="next-ava">${clientFace(c)}</div>
+        <div class="next-txt"><b>${c.n}</b><small>${evTipo(e)}</small></div>
+        <i data-lucide="chevron-right"></i>
+      </div>`; }).join('') : '<p class="hv-empty">Nenhuma visita nos próximos 7 dias.</p>'}</div>
+  </div>`;
+}
+
 function heroSemana(){
   const sem = semanaAtual(), n = sem.length, prox = sem[0];
   const DIAS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
   const quando = e => e.d === TODAY ? `hoje às ${e.h}` : `${DIAS[new Date(e.d + 'T12:00').getDay()]} às ${e.h}`;
-  return `<div class="col-12 hero-v">
+  return `<div class="col-12 hero-v hv-next-card">
       ${MARK('mark','#fff')}
-      <div class="hv-main"><h3 class="hv-title">Suas visitas esta semana</h3></div>
-      ${prox ? `<button class="hv-next" data-idx="${prox.i}">
-        <span class="hv-next-lbl"><span class="hv-m">Próxima</span><span class="hv-d">Sua próxima visita</span></span>
-        <span class="hv-next-row"><span class="next-ava">${clientFace(CLIENTES[prox.i])}</span>
-          <span class="hv-next-txt"><b>${CLIENTES[prox.i].n}</b><small>${evTipo(prox)}, ${quando(prox)}</small></span>
-          <i data-lucide="chevron-right"></i></span>
-      </button>` : '<p class="hv-empty">Nenhuma visita agendada até o fim da semana.</p>'}
+      <p class="hv-kicker">Próxima visita</p>
+      ${prox ? `<button class="hv-client" data-idx="${prox.i}"><span class="next-ava">${clientFace(CLIENTES[prox.i])}</span>
+          <span><b>${CLIENTES[prox.i].n}</b><small>${evTipo(prox)}, ${quando(prox)}</small></span></button>` : '<p class="hv-empty">Nenhuma visita agendada até o fim da semana.</p>'}
       <button class="btn btn-light hv-btn" ${prox ? `data-iniciar="${prox.i}"` : 'data-nova-visita-home'}><i data-lucide="play"></i>Iniciar visita</button>
     </div>`;
 }
@@ -422,13 +429,19 @@ function drawClients(){
       </div>`).join('')}</div>
       ${mobile ? "" : pager(all.length)}`;
   } else {
-    box.innerHTML = `<div class="table-card"><table>
-      <thead><tr><th>Cliente</th><th>Tipo de estabelecimento</th><th>Status</th><th>Última visita</th><th></th></tr></thead>
+    const DS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+    const prox = c => { const e = AGENDA.filter(x => x.i === c.i && x.d >= TODAY).sort((x, y) => x.d.localeCompare(y.d))[0];
+      if (!e) return '<span class="cell-sub">–</span>';
+      return e.d === TODAY ? `Hoje, ${e.h}` : `${e.d.slice(8)}/${e.d.slice(5,7)}, ${e.h}`; };
+    const showSt = FILTER === 'todos';
+    box.innerHTML = `<div class="table-card cli-table"><table>
+      <thead><tr><th>Cliente</th>${showSt ? '<th>Status</th>' : ''}<th>Última visita</th><th>Próxima visita</th><th>Pendências</th><th></th></tr></thead>
       <tbody>${list.map(c => `<tr data-idx="${c.i}">
-        <td><div class="cell-main"><div class="vc-ava">${clientFace(c)}</div><div><b>${c.n}</b>${c.ov?`<div class="cell-sub" style="color:var(--danger)">Plano de ação vencido</div>`:''}</div></div></td>
-        <td data-th="Tipo">${c.t}</td>
-        <td data-th="Status">${status(c)}</td>
-        <td data-th="Última visita" class="m-hide">${c.d || '<span class="cell-sub">Nenhuma visita</span>'}<div class="cell-sub">${c.r}</div></td>
+        <td><div class="cell-main"><div class="vc-ava">${clientFace(c)}</div><div><b>${c.n}</b><div class="cell-sub">${c.t}</div></div></div></td>
+        ${showSt ? `<td data-th="Status">${status(c)}</td>` : ''}
+        <td data-th="Última visita">${c.d || '<span class="cell-sub">Nenhuma visita</span>'}</td>
+        <td data-th="Próxima visita">${prox(c)}</td>
+        <td data-th="Pendências">${c.ov ? '<span class="pend-late">1 plano vencido</span>' : '<span class="cell-sub">–</span>'}</td>
         <td class="cell-go m-hide"><i data-lucide="chevron-right"></i></td>
       </tr>`).join('')}</tbody></table></div>${mobile ? "" : pager(all.length)}`;
   }
