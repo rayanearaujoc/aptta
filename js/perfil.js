@@ -95,7 +95,7 @@ function renderProfile(){
         <div class="cc-ava">${clientFace(c)}</div>
         <div><h2 class="ph-title">${c.n}</h2><div class="ph-type">${c.t} – ${c.s === 2 ? 'Lead' : c.s === 1 ? 'Cliente ativo' : 'Cliente inativo'}</div></div>
       </div>
-      <div class="ph-actions">${c.s === 2 ? '<button class="btn btn-outline btn-sm" data-convert><i data-lucide="badge-check"></i>Converter em cliente</button>' : `<button class="btn btn-primary btn-sm" data-nova-visita><i data-lucide="plus"></i>Nova visita</button>`}
+      <div class="ph-actions">${c.s === 2 ? '<button class="btn btn-outline btn-sm" data-convert><i data-lucide="badge-check"></i>Converter em cliente</button>' : `<button class="btn btn-primary" data-nova-visita><i data-lucide="plus"></i>Nova visita</button>`}
       <button class="icon-btn" data-pview="config" aria-label="Configurações do cliente" title="Configurações do cliente"><i data-lucide="settings"></i></button></div>
     </div>
     ${c.ov ? `<button class="card ov-alert" data-plans-client aria-label="Ver planos de ação vencidos deste cliente">

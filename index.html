@@ -25,7 +25,7 @@
 <div class="app" id="app">
 
   <!-- ============ SIDEBAR ============ -->
-  <aside class="sidebar">
+  <aside class="sidebar" aria-label="Menu">
     <div class="brand">
       <img src="images/logo.svg" alt="" />
       <div class="brand-text">
@@ -39,13 +39,14 @@
         <div class="nav-label">Menu principal</div>
         <button class="nav-item" data-page="inicio" title="Início"><i data-lucide="layout-dashboard"></i><span class="label">Início</span></button>
         <button class="nav-item" data-page="clientes" title="Clientes"><i data-lucide="users"></i><span class="label">Clientes</span></button>
-        <button class="nav-item" data-toggle title="Visitas"><i data-lucide="clipboard-check"></i><span class="label">Visitas</span><span class="nav-badge">3</span><i data-lucide="chevron-right" class="chev"></i></button>
+        <button class="nav-item" data-toggle title="Visitas"><i data-lucide="clipboard-check"></i><span class="label">Visitas</span><i data-lucide="chevron-right" class="chev"></i></button>
         <div class="subnav">
           <a data-page="visitas-hist">Histórico de visitas</a>
           <a data-page="visitas-modelos">Modelos de checklist</a>
         </div>
         <button class="nav-item" data-page="calendario" title="Calendário"><i data-lucide="calendar-days"></i><span class="label">Calendário</span></button>
-        <button class="nav-item" data-page="planos" title="Planos de ação"><i data-lucide="list-todo"></i><span class="label">Planos de ação</span><span class="nav-badge is-late">2</span></button>
+        <button class="nav-item" data-page="planos" title="Planos de ação"><i data-lucide="list-todo"></i><span class="label">Planos de ação</span></button>
+        <button class="nav-item" data-page="assistente" title="Assistente"><i data-lucide="message-circle"></i><span class="label">Assistente</span></button>
         <button class="nav-item" data-page="financeiro" title="Financeiro"><i data-lucide="wallet"></i><span class="label">Financeiro</span></button>
       </div>
       <div class="nav-group">
@@ -54,7 +55,17 @@
       </div>
     </nav>
     <div class="side-bottom">
-      <a class="nav-item nav-exit" href="login.html" title="Sair"><i data-lucide="log-out"></i><span class="label">Sair</span></a>
+        <div class="top-user side-user" id="userMenu" role="button" tabindex="0" aria-haspopup="menu" aria-label="Conta de Ana Paula">
+        <div class="avatar">AP</div>
+        <div class="who label"><b>Ana Paula</b><small>ana.paula@aptta.com</small></div>
+        <i data-lucide="chevrons-up-down" class="su-chev"></i>
+        <div class="dropdown">
+          <button><i data-lucide="user"></i>Meu perfil</button>
+          <button data-page="cfg"><i data-lucide="settings"></i>Configurações</button>
+          <div class="sep"></div>
+          <a class="danger" href="login.html"><i data-lucide="log-out"></i>Sair</a>
+        </div>
+      </div>
     </div>
   </aside>
 
@@ -63,6 +74,7 @@
     <header class="topbar">
       <button class="menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
       <button class="top-back" id="topBack" type="button"><i data-lucide="arrow-left"></i>Voltar</button>
+      <img class="top-logo" src="images/logo.svg" alt="Aptta" />
       <h1 class="page-title" id="pageTitle">Início</h1>
       <div class="top-search" role="search">
         <i data-lucide="search"></i>
@@ -73,16 +85,6 @@
       <div class="top-right">
         <button class="top-icon" aria-label="Notificações"><i data-lucide="bell"></i><span class="count">4</span></button>
         <button class="top-icon" aria-label="Calendário" data-page="calendario"><i data-lucide="calendar-days"></i><span class="count">2</span></button>
-        <div class="top-user" id="userMenu">
-          <div class="avatar">AP</div>
-          <div class="who"><b>Ana Paula</b><small>ana.paula@aptta.com</small></div>
-          <div class="dropdown">
-            <button><i data-lucide="user"></i>Meu perfil</button>
-            <button data-page="cfg"><i data-lucide="settings"></i>Configurações</button>
-            <div class="sep"></div>
-            <a class="danger" href="login.html"><i data-lucide="log-out"></i>Sair</a>
-          </div>
-        </div>
       </div>
     </header>
 
@@ -94,31 +96,20 @@
   </div>
 
   <!-- ============ CHAT IA ============ -->
-  <div class="chatbox" id="chatbox">
-    <div class="chat-head">
-      <div class="ic"><i data-lucide="sparkles"></i></div>
-      <div><b>Assistente Aptta</b><small>Online</small></div>
-      <button class="x" id="chatClose" aria-label="Fechar"><i data-lucide="x"></i></button>
-    </div>
-    <div class="chat-body" id="chatBody">
-      <div class="msg">Oi, Ana Paula! Posso preencher um checklist, montar o relatório de uma visita ou te dar um resumo da carteira.</div>
-      <div class="chips"><button>Preencher checklist</button><button>Resumo do dia</button><button>Planos vencidos</button></div>
-    </div>
-    <div class="chat-foot" id="chatFoot">
-      <input type="text" placeholder="Escreva sua mensagem..." />
-      <button class="send" id="chatMic" aria-label="Falar"><i data-lucide="mic"></i></button>
-      <div class="listening" aria-live="polite">
-        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="heard" id="chatHeard">Ouvindo...</span>
-        <button class="stop" id="chatStop" aria-label="Parar"><i data-lucide="square"></i></button>
-      </div>
-    </div>
-  </div>
+  <div class="chatbox" id="chatbox" role="dialog" aria-label="Assistente Aptta"></div>
   <button class="fab-new" id="pageFab" type="button"></button>
   <button class="fab" id="fab" aria-label="Abrir assistente">
-    <i data-lucide="sparkles" class="open-ic"></i><i data-lucide="x" class="close-ic"></i>
+    <i data-lucide="message-circle" class="open-ic"></i><i data-lucide="x" class="close-ic"></i>
   </button>
   <div class="backdrop" id="backdrop"></div>
+  <!-- navegação inferior (celular e tablet); "Mais" abre o menu completo -->
+  <nav class="bnav" aria-label="Navegação principal">
+    <button data-page="inicio" data-bn="inicio"><i data-lucide="layout-dashboard"></i><span>Início</span></button>
+    <button data-page="clientes" data-bn="clientes"><i data-lucide="users"></i><span>Clientes</span></button>
+    <button data-page="visitas-hist" data-bn="visitas-hist"><i data-lucide="clipboard-check"></i><span>Visitas</span></button>
+    <button data-page="calendario" data-bn="calendario"><i data-lucide="calendar-days"></i><span>Agenda</span></button>
+    <button id="bnMore" data-bn="mais" aria-label="Mais opções do menu"><i data-lucide="menu"></i><span>Mais</span></button>
+  </nav>
 </div>
 
 <script src="js/data.js"></script>
@@ -128,6 +119,7 @@
 <script src="js/relatorio.js"></script>
 <script src="js/perfil.js"></script>
 <script src="js/avisos.js"></script>
+<script src="js/chat.js"></script>
 <script src="js/assistente.js"></script>
 <script src="js/busca.js"></script>
 </body>

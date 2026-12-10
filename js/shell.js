@@ -6,6 +6,7 @@ const content = document.getElementById('content');
 const icons = () => { if (window.lucide) lucide.createIcons(); };
 
 const PAGES = {
+  'assistente':      { title:'Assistente', render: () => '<div class="ac-page" id="acPage"></div>', after: () => { app.classList.remove('chat-open'); AptChat.mount(document.getElementById('acPage'), 'page'); } },
   'inicio':          { title:'Início', render: renderInicio },
   'clientes':        { title:'Clientes', render: renderClientes, after: wireClientes },
   'visitas-hist':    { title:'Histórico de visitas', icon:'history', desc:'Visitas técnicas e checklists já realizados, com os relatórios.' },
@@ -24,6 +25,8 @@ function placeholder(p){
 }
 
 function setActive(page){
+  const MAIN = ['inicio','clientes','visitas-hist','calendario'];
+  document.querySelectorAll('.bnav [data-bn]').forEach(b => { const on = b.dataset.bn === page || (b.dataset.bn === 'mais' && !MAIN.includes(page)); b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.subnav a').forEach(a => a.classList.remove('active'));
   const top = document.querySelector(`.nav-item[data-page="${page}"]`);
@@ -77,6 +80,7 @@ function go(page){
   app.classList.toggle('hide-topsearch', page === 'clientes' || page === 'calendario');
   app.classList.toggle('on-clientes', page === 'clientes');
   app.classList.toggle('on-inicio', page === 'inicio');
+  app.classList.toggle('on-assistente', page === 'assistente');
   app.classList.remove('in-detail');
   setPageFab(page);
   content.innerHTML = p.render ? p.render() : placeholder(p);
@@ -136,8 +140,8 @@ function renderInicio(){
 }
 
 const PRAZOS = [
-  { i:2, t:'Higienização da coifa', q:'Venceu ontem', st:'late' },
-  { i:0, t:'Termômetro da câmara fria', q:'Vence hoje', st:'warn' },
+  { i:2, t:'Higienização da coifa', q:'Vencido', st:'late' },
+  { i:0, t:'Termômetro da câmara fria', q:'Vencido', st:'late' },
   { i:6, t:'Lixeiras com tampa e pedal', q:'Em 3 dias', st:'off' },
   { i:3, t:'Treinamento dos manipuladores', q:'Em 5 dias', st:'off' },
 ];
@@ -477,6 +481,7 @@ document.getElementById('menuBtn').onclick = () => {
   else app.classList.toggle('collapsed');
 };
 document.getElementById('backdrop').onclick = () => app.classList.remove('nav-open');
+document.getElementById('bnMore').onclick = e => { e.stopPropagation(); app.classList.toggle('nav-open'); };
 
 const userMenu = document.getElementById('userMenu');
 userMenu.addEventListener('click', e => { e.stopPropagation(); userMenu.classList.toggle('open'); });

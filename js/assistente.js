@@ -7,9 +7,6 @@
 (function(){
   const fab = document.getElementById('fab');
   const box = document.getElementById('chatbox');
-  const body = document.getElementById('chatBody');
-  const foot = document.getElementById('chatFoot');
-  const heard = document.getElementById('chatHeard');
   const POS_KEY = 'apttaAssistentePos', M = 16;
 
   /* ---------- arrastar ---------- */
@@ -60,27 +57,8 @@
     if (w <= 640){ st.left = '12px'; st.right = '12px'; return; }
     if (r.left + r.width / 2 > w / 2) st.right = (w - r.right) + 'px'; else st.left = r.left + 'px';
   }
-  function toggle(){ if (!app.classList.contains('chat-open')) placeBox(); else stopMock(); app.classList.toggle('chat-open'); }
-  document.getElementById('chatClose').onclick = () => { stopMock(); app.classList.remove('chat-open'); };
-
-  /* ---------- voz simulada ---------- */
-  const FALA = 'Qual é o resumo do meu dia?';
-  const RESP = 'Hoje você tem 1 visita: Padaria Central às 14h. Tem 2 planos de ação vencidos e uma cobrança que vence em 3 dias.';
-  let timers = [];
-  function msg(t, me){ const d = document.createElement('div'); d.className = 'msg' + (me ? ' me' : ''); d.textContent = t; body.appendChild(d); body.scrollTop = body.scrollHeight; return d; }
-  function stopMock(){ timers.forEach(clearTimeout); timers = []; foot.classList.remove('is-listening'); }
-  function finish(){
-    stopMock(); msg(FALA, true);
-    const tp = document.createElement('div'); tp.className = 'msg typing'; tp.innerHTML = '<i></i><i></i><i></i>'; body.appendChild(tp); body.scrollTop = body.scrollHeight;
-    timers.push(setTimeout(() => { tp.remove(); msg(RESP); }, 900));
-  }
-  document.getElementById('chatMic').onclick = () => {
-    foot.classList.add('is-listening'); heard.textContent = 'Ouvindo...';
-    const words = FALA.split(' ');
-    words.forEach((_, i) => timers.push(setTimeout(() => { heard.textContent = words.slice(0, i + 1).join(' '); }, 700 + i * 260)));
-    timers.push(setTimeout(finish, 700 + words.length * 260 + 600));
-  };
-  document.getElementById('chatStop').onclick = finish;
+  function toggle(){ if (!app.classList.contains('chat-open')) placeBox(); app.classList.toggle('chat-open'); }
+  AptChat.mount(box, 'panel');
 
   restore();
 })();
