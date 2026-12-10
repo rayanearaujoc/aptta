@@ -11,6 +11,9 @@
   const ic = n => `<i data-lucide="${n}"></i>`;
   const now = () => { const d = new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 
+  /* avatar do assistente: um rostinho verde, simples */
+  const FACE = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#0F6E56"/><circle cx="11.5" cy="13.5" r="2.1" fill="#fff"/><circle cx="20.5" cy="13.5" r="2.1" fill="#fff"/><path d="M10.5 19.2c1.4 2 3.3 3 5.5 3s4.1-1 5.5-3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+
   /* contexto de cada tipo de documento (dados do protótipo) */
   const CTX = {
     checklist: { cliente:'Padaria Central', inspecao:'Visita de hoje, 18/11 às 14h', doc:'Checklist padrão de limpeza', tipo:'checklist', link:'checklist.html' },
@@ -59,9 +62,9 @@
     const draw = () => { if (window.lucide) lucide.createIcons(); body.scrollTop = body.scrollHeight; };
     const add = html => { body.insertAdjacentHTML('beforeend', html); draw(); };
     const me = t => add(`<div class="ac-msg me"><p>${esc(t)}</p><time>${now()}</time></div>`);
-    const bot = html => add(`<div class="ac-msg bot"><span class="ac-ava sm"><img src="images/logo.svg" alt=""></span><div class="ac-bot-body">${html}</div></div>`);
+    const bot = html => add(`<div class="ac-msg bot"><div class="ac-bot-body">${html}</div></div>`);
     const typing = (fn, ms = 800) => {
-      add(`<div class="ac-msg bot ac-typing"><span class="ac-ava sm"><img src="images/logo.svg" alt=""></span><span class="ac-dots"><i></i><i></i><i></i></span></div>`);
+      add(`<div class="ac-msg bot ac-typing"><span class="ac-dots"><i></i><i></i><i></i></span></div>`);
       timers.push(setTimeout(() => { body.querySelector('.ac-typing')?.remove(); fn(); }, ms));
     };
     const setCtx = c => {

@@ -2186,3 +2186,27 @@ td.hres-cell{text-align:right}
 .pg-num.active{background:var(--surface) !important;color:var(--ink) !important;font-weight:700 !important;box-shadow:inset 0 0 0 1px var(--line-strong) !important}
 .pg-arrow .lucide{width:15px !important;height:15px !important}
 .pg-arrow:disabled{opacity:.35}
+/* topo sem cor: mesmo fundo da página, sem linha */
+@media (max-width:960px){ .topbar{background:var(--canvas) !important;border-bottom:0 !important;box-shadow:none !important} }
+@media (min-width:961px){ .topbar{background:var(--surface) !important;border-bottom:1px solid var(--line) !important} .top-search{background:var(--canvas) !important} }
+/* chat: avatar de rostinho e conversa centralizada */
+.ac-ava{background:none !important;width:34px;height:34px;border-radius:10px}
+.ac-ava svg{width:100%;height:100%;display:block}
+.ac-ava.sm{width:28px;height:28px}
+.ac-page .ac-body{align-items:center}
+.ac-page .ac-body > .ac-msg{width:100%;max-width:720px;margin-left:auto !important;margin-right:auto !important}
+.ac-page .ac-msg.me{align-items:flex-end}
+.ac-page .ac-msg.me p{max-width:80%}
+.ac-page .ac-foot{display:flex;flex-direction:column;align-items:center}
+.ac-page .ac-foot > *{width:100%;max-width:720px}
+.ac-page .ac-head,.ac-page .ac-ctx{padding-left:max(16px,calc((100% - 720px) / 2));padding-right:max(16px,calc((100% - 720px) / 2))}
+.ac-panel .ac-msg.me{margin-left:40px}
+.ac-panel .ac-msg.me p{max-width:100%}
+
+
+.ac-ava{background:var(--green-50) !important}
+.ac-ava img{width:20px;height:20px}
+.ac-ava.sm img{width:16px;height:16px}
+.top-search{border-radius:8px !important}
+.ac-ava-user{border-radius:50% !important;background:var(--surface-sunken) !important;color:var(--ink-secondary)}
+.ac-ava-user .lucide{width:15px !important;height:15px !important}
