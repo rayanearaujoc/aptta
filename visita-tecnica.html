@@ -1257,7 +1257,7 @@ function reportDoc(){
     kind: 'visita', cliente: CLIENT_NAME,
     data: EDITING ? EDITING.data : n.data, hora: EDITING ? EDITING.hora : n.hora, gerado: `${n.data} às ${n.hora}`,
     consultora: { ...AptReport.CONSULTORA, nome: S.sig.consultantName || AptReport.CONSULTORA.nome },
-    signers: vtTeam.filter(m => m.on), pages: { resumo: S.coverOn }, obs: S.notes,
+    signers: vtTeam.filter(m => m.on), pages: { resumo: S.coverOn, assinaturas: S.sigOn !== false }, obs: S.notes,
     topics: reviewTopics().map(t => { const p = fixOf(t); return {
       name: t.name, grade: t.grade,
       obs: t.items.map(i => ({ t: i.time ? i.time.replace(':', 'h') : '', txt: i.text, photos: i.photos })),
@@ -1269,7 +1269,7 @@ function reportDoc(){
 function previewHtml(){
   return FR.preview({
     sub: CLIENT_NAME, editing: EDITING && EDITING.data, doc: reportDoc(),
-    pages: [{ k: 'resumo', label: 'Resumo', on: S.coverOn }, { k: 'resto', label: 'Áreas avaliadas e considerações', hint: 'Sempre incluídas', on: true, locked: true }, { k: 'sig', label: 'Assinaturas', hint: 'Sempre incluída', on: true, locked: true }],
+    pages: [{ k: 'resumo', label: 'Resumo', on: S.coverOn }, { k: 'resto', label: 'Áreas avaliadas e considerações', hint: 'Sempre incluídas', on: true, locked: true }, { k: 'sig', label: 'Assinaturas', on: S.sigOn !== false }],
     consultant: S.sig.consultantName, team: vtTeam,
     cta: EDITING ? 'Gerar novo relatório' : 'Finalizar visita'
   });
@@ -1294,6 +1294,7 @@ function finalizedHtml(){
 $('flow').addEventListener('change', e => {
   const a = e.target.closest('[data-fr]'); if (!a) return;
   if (a.dataset.fr === 'page' && a.dataset.k === 'resumo'){ S.coverOn = a.checked; redrawSheet(); }
+  if (a.dataset.fr === 'page' && a.dataset.k === 'sig'){ S.sigOn = a.checked; redrawSheet(); }
   if (a.dataset.fr === 'signer'){ vtTeam[+a.dataset.i].on = a.checked; redrawSheet(); }
 });
 $('flow').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-fr="row"]')) e.target.click(); });

@@ -1990,3 +1990,32 @@ td.hres-cell{text-align:right}
 .perf-link{text-align:left;width:100%}
 .perf-link .txt{flex:1}
 @media (min-width:961px){ .topbar{margin-left:-28px !important;margin-right:-28px !important;padding-left:28px !important;padding-right:28px !important} }
+/* calendário no desktop: células mais baixas e eventos compactos */
+@media (min-width:961px){
+  .cal-day{min-height:78px !important;padding:4px 6px !important;gap:3px !important}
+  .cal-day.sel{padding:4px 6px !important}
+  .cal-day .n{width:22px;height:22px;font-size:11.5px}
+  .ev{display:block;text-overflow:ellipsis;overflow:hidden;font-size:10.5px;line-height:14px;padding:2px 6px;border-radius:4px}
+  .cal-head{margin-bottom:12px}
+  .cal-month .icon-btn,.cal-month button{width:32px !important;height:32px !important}
+  .cal-week div{padding-bottom:6px}
+}
+/* início no celular e tablet: uma coluna, na ordem do dia */
+@media (max-width:960px){
+  .home.dash{display:flex !important;flex-direction:column !important;gap:12px !important}
+  .home .h-main,.home .h-rail{display:contents !important}
+  .home > *,.home .h-main > *,.home .h-rail > *{width:100% !important;max-width:none !important;grid-column:auto !important}
+  .home .h-greet{order:0 !important}
+  .home .hero-v{order:1 !important}
+  .home .h-kpis{order:2 !important}
+  .home .h-agenda{order:3 !important}
+  .home .h-att{order:4 !important}
+  .home .h-vis{order:5 !important}
+  .h-agenda .ag-days{gap:4px}
+  .ag-day{padding:6px 0 5px}
+  .ag-day b{font-size:14px}
+}
+@media (max-width:640px){
+  .h-agenda .next-row{flex-wrap:nowrap}
+  .ag-when{flex-basis:64px;font-size:11.5px}
+}

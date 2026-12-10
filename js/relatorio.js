@@ -133,6 +133,7 @@
       <div><dt>Consultora</dt><dd>${esc(c.nome)}</dd></div><div><dt>Responsável no local</dt><dd>${esc((d.signers && d.signers[0] && d.signers[0].nome) || '–')}</dd></div></dl>`;
   }
   function signs(d){
+    if (d.pages && d.pages.assinaturas === false) return '';
     const c = d.consultora || {};
     const people = [{ nome:c.nome, cargo:'Consultora' + (c.registro ? ' – ' + c.registro : '') }]
       .concat((d.signers || []).map(s => ({ nome:s.nome, cargo:s.cargo + ' – ' + d.cliente })));

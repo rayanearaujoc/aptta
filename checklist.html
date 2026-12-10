@@ -748,7 +748,7 @@ let reportGenerating = false;   // loading rápido antes de mostrar a prévia
 let reportPreviewOpen = false;  // tela de prévia do relatório
 // toggle por página — cada uma das 3 páginas do relatório pode ser incluída ou não,
 // controlado direto na própria página (não mais numa barra separada no topo)
-let reportPageToggles = { cover: true, attention: true, checklist: true };
+let reportPageToggles = { cover: true, attention: true, checklist: true, sig: true };
 let reportSignature = {
   consultantName: 'Rayane Araújo', // pré-preenchido; editável
   includeClient: false,            // toggle "assinatura do cliente"
@@ -1420,7 +1420,7 @@ function renderPendingModal(){
 
 function startReportGeneration(){
   pendingModalOpen = false;
-  reportPageToggles = { cover: true, attention: true, checklist: true };
+  reportPageToggles = { cover: true, attention: true, checklist: true, sig: true };
   reportPreviewOpen = true;
   reviewOpen = false;
   render();
@@ -1435,7 +1435,7 @@ function reportDoc(){
     data: EDITING ? EDITING.data : n.data, hora: EDITING ? EDITING.hora : `${n.hora}`, gerado: `${n.data} às ${n.hora}`,
     consultora: { ...AptReport.CONSULTORA, nome: reportSignature.consultantName || AptReport.CONSULTORA.nome },
     signers: ckTeam.filter(m => m.on),
-    pages: { resumo: reportPageToggles.cover, atencao: reportPageToggles.attention, completo: reportPageToggles.checklist },
+    pages: { resumo: reportPageToggles.cover, atencao: reportPageToggles.attention, completo: reportPageToggles.checklist, assinaturas: reportPageToggles.sig !== false },
     obs: generalObs,
     topics: groups.map(g => ({ name: g.category, items: g.items.map(q => {
       const p = planOf(q);
@@ -1459,7 +1459,7 @@ function renderReportPreview(){
       { k: 'cover', label: 'Resumo', on: reportPageToggles.cover },
       ...(hasNC ? [{ k: 'attention', label: 'Pontos de atenção', on: reportPageToggles.attention }] : []),
       { k: 'checklist', label: 'Checklist completo', on: reportPageToggles.checklist },
-      { k: 'sig', label: 'Assinaturas', hint: 'Sempre incluída', on: true, locked: true }
+      { k: 'sig', label: 'Assinaturas', on: reportPageToggles.sig !== false }
     ],
     consultant: reportSignature.consultantName,
     team: ckTeam,
