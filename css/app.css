@@ -2216,3 +2216,13 @@ td.hres-cell{text-align:right}
 .top-search input{height:36px !important;border:1px solid var(--line-strong) !important;border-radius:8px !important;background:var(--surface) !important;box-shadow:none !important;font-size:12.5px !important}
 .top-search input:hover{border-color:var(--ink-faint) !important}
 .top-search input:focus{border-color:var(--green-700) !important;box-shadow:none !important;outline:none !important}
+/* navegação inferior com mais contraste: sombra para cima, ícones mais escuros
+   e um destaque verde atrás do ícone da tela atual */
+@media (max-width:960px){
+  .bnav{border-top:1px solid var(--line-strong) !important;box-shadow:0 -6px 20px rgba(16,40,30,.08);padding-top:8px !important}
+  .bnav button{color:var(--ink-secondary) !important;gap:4px !important}
+  .bnav button .lucide{width:22px !important;height:22px !important;padding:3px 16px;box-sizing:content-box;border-radius:999px;transition:background .15s}
+  .bnav button.active{color:var(--green-700) !important}
+  .bnav button.active .lucide{background:var(--green-50);color:var(--green-700)}
+  .bnav button span{font-size:11px}
+}
